@@ -112,6 +112,30 @@ Every node has `type`, `title`, `href`, `icon`, `description`, `target`, `class`
 - drops links to routes that do not exist,
 - caches the stored trees per language; saving a menu or item refreshes them. Tree moves (`tree()->moveUp()` etc.) do not fire save events: call `MenuCache::bump()` afterwards.
 
+## In templates
+
+Load the helper (`$this->addHelper('Croute.Croute')` in `AppView`), then:
+
+```php
+echo $this->Croute->render('footer', ['class' => 'nav flex-column', 'depth' => 1]); // nested <ul>
+$this->Croute->crumbs('main');            // adds the path to the Breadcrumbs helper
+echo $this->Breadcrumbs->render();
+$nodes = $this->Croute->menu('main');     // the nodes, to render yourself
+```
+
+## With the Cronyx theme
+
+[Cronyx](https://github.com/croti/cakephp-cronyx) draws its navbar and admin header from Croute menus through its `menuProvider` option, mapping Cronyx menu names to Croute handles:
+
+```php
+// config/app.php
+'Cronyx' => [
+    'menuProvider' => new \Croute\Integration\CronyxMenuProvider(['frontend' => 'main', 'admin' => 'admin']),
+],
+```
+
+If a menu is empty or the Croute tables do not exist yet, Cronyx uses its configured menus.
+
 ## License
 
 MIT
