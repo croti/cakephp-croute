@@ -17,4 +17,4 @@
 /.gitignore export-ignore
 /phpunit.xml.dist export-ignore
 /phpcs.xml export-ignore
-/phpstan.dist.neon export-ignore
+/phpstan.neon export-ignore
