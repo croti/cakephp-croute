@@ -1,0 +1,69 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Croute defaults. Override any key in your application, e.g. in
+ * config/app.php:
+ *
+ *     'Croute' => [
+ *         'locales' => ['de_DE', 'en_US'],
+ *         'sources' => [...],
+ *     ],
+ *
+ * App values are merged over these defaults when the plugin boots.
+ */
+return [
+    // Languages for menu titles and URLs. The first one is the language
+    // stored in the main table; the others are translations. Empty: only
+    // App.defaultLocale.
+    'locales' => [],
+
+    // Database connection of the menu tables.
+    'connection' => 'default',
+
+    // Cache config for built menus and the controller scan, or false.
+    'cache' => '_croute_',
+
+    // Data sources that menu items may insert, by handle. Only these are
+    // offered in the menu editor, so tables such as users stay out.
+    //
+    //     'categories' => [
+    //         'label' => 'Categories',                  // shown in the editor
+    //         'table' => 'Categories',                  // table alias, plugin syntax allowed
+    //         'title' => 'name',                        // field (or callable) for the item title
+    //         'url' => ['controller' => 'Categories', 'action' => 'view', '{slug}'],
+    //         'finder' => 'all',                        // optional custom finder
+    //         'conditions' => ['active' => true],
+    //         'order' => ['lft' => 'ASC'],
+    //         'tree' => true,                           // keep the table's own tree (parent_id)
+    //         'filterable' => ['featured'],             // fields the editor may filter on
+    //         'sortable' => ['name', 'created'],        // fields the editor may sort by
+    //     ],
+    //
+    // Or a class implementing \Croute\Source\SourceInterface:
+    //
+    //     'shops' => ['className' => \App\Navigation\ShopsSource::class],
+    'sources' => [],
+
+    // Controller discovery for the route picker and automatic menus.
+    'discovery' => [
+        // Plugins to scan besides the app; true = all loaded plugins.
+        'plugins' => true,
+        // Never scanned.
+        'exclude' => ['DebugKit', 'Migrations', 'BootstrapUI', 'Bake'],
+    ],
+
+    // Menu editor in the admin area.
+    'admin' => [
+        // Routing prefix of the editor: /admin/croute/menus
+        'prefix' => 'Admin',
+        // Layout of the editor pages; null keeps the app's default.
+        'layout' => null,
+    ],
+
+    // Checks the visibility of menu items beyond the built-in rules
+    // (active, guests/users, time window). A class implementing
+    // \Croute\Visibility\VisibilityCheckerInterface, e.g. from a user
+    // management plugin for roles and permissions.
+    'visibilityChecker' => null,
+];

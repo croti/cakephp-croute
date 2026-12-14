@@ -1,0 +1,333 @@
+<?php
+declare(strict_types=1);
+
+namespace Croute\Model\Table;
+
+use ArrayObject;
+use Cake\Core\Configure;
+use Cake\Database\Schema\TableSchemaInterface;
+use Cake\Datasource\EntityInterface;
+use Cake\Event\EventInterface;
+use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\RulesChecker;
+use Cake\ORM\Table;
+use Cake\Validation\Validator;
+use Croute\CroutePlugin;
+use Croute\Model\Entity\Item;
+
+/**
+ * Menu items: one tree per menu (Tree behavior scoped by `menu_id`),
+ * title and URL translatable (Translate behavior, ShadowTable).
+ *
+ * @property \Croute\Model\Table\MenusTable&\Cake\ORM\Association\BelongsTo $Menus
+ * @property \Croute\Model\Table\MenusTable&\Cake\ORM\Association\BelongsTo $IncludedMenus
+ * @property \Croute\Model\Table\ItemsTable&\Cake\ORM\Association\BelongsTo $ParentItems
+ * @property \Croute\Model\Table\ItemsTable&\Cake\ORM\Association\HasMany $ChildItems
+ * @mixin \Cake\ORM\Behavior\TreeBehavior
+ * @mixin \Cake\ORM\Behavior\TranslateBehavior
+ * @method \Croute\Model\Entity\Item newEmptyEntity()
+ * @method \Croute\Model\Entity\Item newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
+ * @method \Croute\Model\Entity\Item get(mixed $primaryKey, array<string, mixed>|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
+ * @method \Croute\Model\Entity\Item|false save(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $options = [])
+ * @method \Croute\Model\Entity\Item saveOrFail(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $options = [])
+ */
+class ItemsTable extends Table
+{
+    /**
+     * Columns stored as JSON.
+     *
+     * @var array<string>
+     */
+    protected const JSON_COLUMNS = ['route', 'source_options', 'options', 'permissions'];
+
+    /**
+     * Keys allowed in a route array.
+     *
+     * @var array<string>
+     */
+    public const ROUTE_KEYS = ['plugin', 'prefix', 'controller', 'action', 'pass', '?', '#'];
+
+    /**
+     * @param array<string, mixed> $config Config
+     * @return void
+     */
+    public function initialize(array $config): void
+    {
+        parent::initialize($config);
+
+        $this->setTable('croute_items');
+        $this->setDisplayField('title');
+        $this->setPrimaryKey('id');
+        $this->setEntityClass('Croute.Item');
+
+        $this->addBehavior('Timestamp');
+        $this->addBehavior('Tree');
+        $this->addBehavior('Translate', [
+            'fields' => ['title', 'url'],
+            'translationTable' => 'Croute.ItemsTranslations',
+            'defaultLocale' => CroutePlugin::locales()[0],
+            'allowEmptyTranslations' => false,
+        ]);
+
+        $this->belongsTo('Menus', [
+            'className' => 'Croute.Menus',
+            'foreignKey' => 'menu_id',
+            'joinType' => 'INNER',
+        ]);
+        $this->belongsTo('IncludedMenus', [
+            'className' => 'Croute.Menus',
+            'foreignKey' => 'included_menu_id',
+        ]);
+        $this->belongsTo('ParentItems', [
+            'className' => 'Croute.Items',
+            'foreignKey' => 'parent_id',
+        ]);
+        $this->hasMany('ChildItems', [
+            'className' => 'Croute.Items',
+            'foreignKey' => 'parent_id',
+        ]);
+
+        // The tree is per menu: scope the Tree behavior to the menu of the
+        // entity before the behavior's own callbacks run.
+        $scope = function (EventInterface $event, EntityInterface $entity): void {
+            $menuId = $entity->get('menu_id');
+            if ($menuId === null && !$entity->isNew()) {
+                $menuId = $this->find()
+                    ->select(['menu_id'])
+                    ->where([$this->aliasField('id') => $entity->get('id')])
+                    ->disableHydration()
+                    ->first()['menu_id'] ?? null;
+            }
+            if ($menuId !== null) {
+                $this->scopeToMenu((int)$menuId);
+            }
+        };
+        $this->getEventManager()->on('Model.beforeSave', ['priority' => 1], $scope);
+        $this->getEventManager()->on('Model.beforeDelete', ['priority' => 1], $scope);
+    }
+
+    /**
+     * @return string
+     */
+    public static function defaultConnectionName(): string
+    {
+        return (string)Configure::read('Croute.connection', 'default');
+    }
+
+    /**
+     * JSON columns, also on databases that store them as text.
+     *
+     * @return \Cake\Database\Schema\TableSchemaInterface
+     */
+    public function getSchema(): TableSchemaInterface
+    {
+        $schema = parent::getSchema();
+        foreach (static::JSON_COLUMNS as $column) {
+            if ($schema->hasColumn($column) && $schema->getColumnType($column) !== 'json') {
+                $schema->setColumnType($column, 'json');
+            }
+        }
+
+        return $schema;
+    }
+
+    /**
+     * Limit the Tree behavior (moveUp, recover, ...) to one menu.
+     *
+     * @param int $menuId Menu id
+     * @return $this
+     */
+    public function scopeToMenu(int $menuId)
+    {
+        $this->behaviors()->get('Tree')->setConfig('scope', [$this->aliasField('menu_id') => $menuId], false);
+
+        return $this;
+    }
+
+    /**
+     * Items of one menu in tree order: `find('menu', menuId: 1)`.
+     * Combine with `find('threaded')` for a nested result.
+     *
+     * @param \Cake\ORM\Query\SelectQuery $query Query
+     * @param int $menuId Menu id
+     * @return \Cake\ORM\Query\SelectQuery
+     */
+    public function findMenu(SelectQuery $query, int $menuId): SelectQuery
+    {
+        return $query
+            ->where([$this->aliasField('menu_id') => $menuId])
+            ->orderBy([$this->aliasField('lft') => 'ASC']);
+    }
+
+    /**
+     * @param \Cake\Validation\Validator $validator Validator
+     * @return \Cake\Validation\Validator
+     */
+    public function validationDefault(Validator $validator): Validator
+    {
+        $is = fn (string ...$types) => fn (array $context): bool => in_array(
+            $context['data']['type'] ?? ($context['newRecord'] ? Item::TYPE_LINK : null),
+            $types,
+            true,
+        );
+
+        return $validator
+            ->requirePresence('menu_id', 'create')
+            ->integer('menu_id')
+            ->allowEmptyString('parent_id')
+            ->integer('parent_id')
+            ->inList('type', Item::TYPES)
+            ->maxLength('title', 255)
+            ->notEmptyString(
+                'title',
+                __d('croute', 'Please enter a title.'),
+                $is(Item::TYPE_LINK, Item::TYPE_ROUTE, Item::TYPE_HEADING),
+            )
+            ->maxLength('url', 2048)
+            ->notEmptyString('url', __d('croute', 'Please enter an address.'), $is(Item::TYPE_LINK))
+            ->add('url', 'safe', [
+                'rule' => [static::class, 'isSafeUrl'],
+                'message' => __d('croute', 'Only web, e-mail and phone links are allowed.'),
+            ])
+            ->notEmptyArray('route', __d('croute', 'Please choose a page.'), $is(Item::TYPE_ROUTE))
+            ->add('route', 'valid', [
+                'rule' => [static::class, 'isValidRoute'],
+                'message' => __d('croute', 'The route needs a controller and an action.'),
+            ])
+            ->notEmptyString('source', __d('croute', 'Please choose a data source.'), $is(Item::TYPE_SOURCE))
+            ->maxLength('source', 100)
+            ->allowEmptyArray('source_options')
+            ->notEmptyString(
+                'included_menu_id',
+                __d('croute', 'Please choose a menu.'),
+                $is(Item::TYPE_MENU),
+            )
+            ->allowEmptyString('icon')
+            ->regex('icon', '/^[a-z0-9][a-z0-9-]*$/', __d('croute', 'Icon names use lower-case letters, digits and "-".'))
+            ->allowEmptyString('target')
+            ->inList('target', ['_self', '_blank'])
+            ->allowEmptyString('css_class')
+            ->maxLength('css_class', 255)
+            ->regex('css_class', '/^[A-Za-z0-9_\- ]*$/')
+            ->allowEmptyArray('options')
+            ->boolean('active')
+            ->inList('visibility', Item::VISIBILITIES)
+            ->allowEmptyDateTime('visible_from')
+            ->dateTime('visible_from')
+            ->allowEmptyDateTime('visible_until')
+            ->dateTime('visible_until')
+            ->add('visible_until', 'afterFrom', [
+                'rule' => function ($value, array $context): bool {
+                    $from = $context['data']['visible_from'] ?? null;
+                    if (empty($value) || empty($from)) {
+                        return true;
+                    }
+
+                    return strtotime((string)$value) >= strtotime((string)$from);
+                },
+                'message' => __d('croute', 'The end must not be before the start.'),
+            ])
+            ->allowEmptyArray('permissions');
+    }
+
+    /**
+     * @param \Cake\ORM\RulesChecker $rules Rules
+     * @return \Cake\ORM\RulesChecker
+     */
+    public function buildRules(RulesChecker $rules): RulesChecker
+    {
+        $rules->add($rules->existsIn('menu_id', 'Menus'), ['errorField' => 'menu_id']);
+        $rules->add($rules->existsIn('included_menu_id', 'IncludedMenus'), ['errorField' => 'included_menu_id']);
+        $rules->add(function (EntityInterface $entity): bool {
+            $parentId = $entity->get('parent_id');
+            if ($parentId === null) {
+                return true;
+            }
+            $parent = $this->find()
+                ->select(['menu_id'])
+                ->where([$this->aliasField('id') => $parentId])
+                ->disableHydration()
+                ->first();
+
+            return $parent !== null && (int)$parent['menu_id'] === (int)$entity->get('menu_id');
+        }, 'parentInMenu', [
+            'errorField' => 'parent_id',
+            'message' => __d('croute', 'The parent item must belong to the same menu.'),
+        ]);
+        $rules->add(function (EntityInterface $entity): bool {
+            $included = $entity->get('included_menu_id');
+
+            return $included === null || (int)$included !== (int)$entity->get('menu_id');
+        }, 'notSelf', [
+            'errorField' => 'included_menu_id',
+            'message' => __d('croute', 'A menu cannot include itself.'),
+        ]);
+
+        return $rules;
+    }
+
+    /**
+     * Normalise JSON fields coming from forms (empty string => null).
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \ArrayObject<string, mixed> $data Request data
+     * @param \ArrayObject<string, mixed> $options Options
+     * @return void
+     */
+    public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options): void
+    {
+        foreach (static::JSON_COLUMNS as $column) {
+            if (isset($data[$column]) && $data[$column] === '') {
+                $data[$column] = null;
+            }
+        }
+    }
+
+    /**
+     * Allows web, e-mail and phone links and relative addresses; rejects
+     * other schemes such as `javascript:`.
+     *
+     * @param mixed $value Value
+     * @return bool
+     */
+    public static function isSafeUrl(mixed $value): bool
+    {
+        if (!is_string($value)) {
+            return false;
+        }
+        $value = trim($value);
+        if (preg_match('/^[a-z][a-z0-9+.\-]*:/i', $value)) {
+            return (bool)preg_match('/^(https?|mailto|tel):/i', $value);
+        }
+
+        return true;
+    }
+
+    /**
+     * A route array with string `controller` and `action` and only known keys.
+     *
+     * @param mixed $value Value
+     * @return bool
+     */
+    public static function isValidRoute(mixed $value): bool
+    {
+        if (!is_array($value)) {
+            return false;
+        }
+        if (array_diff(array_keys($value), static::ROUTE_KEYS) !== []) {
+            return false;
+        }
+        foreach (['controller', 'action'] as $key) {
+            if (!isset($value[$key]) || !is_string($value[$key]) || $value[$key] === '') {
+                return false;
+            }
+        }
+        foreach (['plugin', 'prefix'] as $key) {
+            if (isset($value[$key]) && !is_string($value[$key])) {
+                return false;
+            }
+        }
+
+        return !isset($value['pass']) || (is_array($value['pass']) && array_is_list($value['pass']));
+    }
+}
