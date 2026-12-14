@@ -4,10 +4,13 @@ declare(strict_types=1);
 namespace Croute\Model\Table;
 
 use Cake\Core\Configure;
+use Cake\Datasource\EntityInterface;
+use Cake\Event\EventInterface;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use Croute\Menu\MenuCache;
 use function Cake\I18n\__d;
 
 /**
@@ -95,5 +98,27 @@ class MenusTable extends Table
     public function findHandle(SelectQuery $query, string $handle): SelectQuery
     {
         return $query->where([$this->aliasField('handle') => $handle]);
+    }
+
+    /**
+     * Built menus are cached: retire them after every change.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \Cake\Datasource\EntityInterface $entity Entity
+     * @return void
+     */
+    public function afterSave(EventInterface $event, EntityInterface $entity): void
+    {
+        MenuCache::bump();
+    }
+
+    /**
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \Cake\Datasource\EntityInterface $entity Entity
+     * @return void
+     */
+    public function afterDelete(EventInterface $event, EntityInterface $entity): void
+    {
+        MenuCache::bump();
     }
 }

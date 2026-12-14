@@ -120,3 +120,10 @@ CroutePlugin::loadConfig();
 Router::reload();
 
 (new Migrator())->run(['plugin' => 'Croute']);
+
+// A plain app table for the data source tests.
+ConnectionManager::get('test')->execute(
+    'CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT, parent_id INTEGER NULL, '
+    . 'name VARCHAR(100) NOT NULL, slug VARCHAR(100) NOT NULL, active BOOLEAN NOT NULL DEFAULT 1, '
+    . 'featured BOOLEAN NOT NULL DEFAULT 0, position INTEGER NOT NULL DEFAULT 0)',
+);

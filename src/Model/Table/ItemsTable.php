@@ -14,6 +14,7 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use Croute\CroutePlugin;
+use Croute\Menu\MenuCache;
 use Croute\Model\Entity\Item;
 use function Cake\I18n\__d;
 
@@ -348,5 +349,27 @@ class ItemsTable extends Table
         }
 
         return !isset($value['pass']) || (is_array($value['pass']) && array_is_list($value['pass']));
+    }
+
+    /**
+     * Built menus are cached: retire them after every change.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \Cake\Datasource\EntityInterface $entity Entity
+     * @return void
+     */
+    public function afterSave(EventInterface $event, EntityInterface $entity): void
+    {
+        MenuCache::bump();
+    }
+
+    /**
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \Cake\Datasource\EntityInterface $entity Entity
+     * @return void
+     */
+    public function afterDelete(EventInterface $event, EntityInterface $entity): void
+    {
+        MenuCache::bump();
     }
 }

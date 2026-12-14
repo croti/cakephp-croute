@@ -71,6 +71,47 @@ $admin = (new \Croute\Discovery\AutoMenu())->build('admin');       // nested by 
 
 Groups nest with `/` (`'Content/Media'`); their label, icon and order come from `Croute.groups`. Labels are translated with `__d()` (domain: the plugin, or `default` for the app).
 
+## Database records in menus
+
+Release the tables a menu may draw from; editors can then insert them anywhere in a menu (item type `source`). Users and similar tables stay out because only configured sources are offered.
+
+```php
+'Croute' => [
+    'sources' => [
+        'categories' => [
+            'label' => 'Categories',
+            'table' => 'Categories',
+            'title' => 'name',
+            'url' => ['controller' => 'Categories', 'action' => 'view', '{slug}'], // or '/category/{slug}'
+            'conditions' => ['active' => true],
+            'order' => ['lft' => 'ASC'],
+            'tree' => true,                    // keep parent/child (parent_id)
+            'filterable' => ['featured'],      // the editor may filter on these
+            'sortable' => ['name', 'created'], // and sort by these
+        ],
+        'shops' => ['className' => \App\Navigation\ShopsSource::class], // implements SourceInterface
+    ],
+],
+```
+
+A source item with a title becomes a parent entry ("Categories" with the categories below); without a title the records take its place. The built-in source `automatic` inserts an automatic menu from the `#[Nav]` attributes.
+
+## Building a menu
+
+```php
+$builder = new \Croute\Menu\MenuBuilder($this->request);
+$nodes = $builder->build('main');        // a stored menu, or 'auto:admin'
+$crumbs = $builder->trail('main');       // path to the current page
+```
+
+Every node has `type`, `title`, `href`, `icon`, `description`, `target`, `class`, `options` (badge, tone, ...), `active` (on the path to the current page), `current` and `children`. The builder
+
+- hides inactive items, items for guests or signed-in users only (identity request attribute) and items outside their time window,
+- asks `Croute.visibilityChecker` (`VisibilityCheckerInterface`) about everything else, e.g. for roles,
+- expands data sources and embedded menus (never in a loop),
+- drops links to routes that do not exist,
+- caches the stored trees per language; saving a menu or item refreshes them. Tree moves (`tree()->moveUp()` etc.) do not fire save events: call `MenuCache::bump()` afterwards.
+
 ## License
 
 MIT
