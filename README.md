@@ -7,7 +7,7 @@ Flexible navigation for CakePHP 5: menus built from your controllers, edited in 
 ## Requirements
 
 - PHP 8.1+
-- CakePHP 5.1+
+- CakePHP 5.2+
 - cakephp/migrations to create the tables
 
 ## Installation
@@ -158,6 +158,21 @@ The editor controllers extend your `App\Controller\AppController`, so your authe
 ```
 
 With Cronyx use `'useBlocks' => true`: the title, buttons and breadcrumbs then appear in its admin toolbar.
+
+## Translations
+
+All texts of the plugin are in English and run through `__d('croute', …)`. A German translation is bundled (`resources/locales/de_DE/croute.po`); it is used when the app's locale is `de_DE`.
+
+To translate into another language, translate a copy of `resources/locales/croute.pot` and save it as `resources/locales/<locale>/croute.po` in your app. A file there takes precedence over the plugin's own, so the same way replaces the German texts. Menu titles you enter in the editor are not part of these files: they are stored per language in `croute_items_translations`.
+
+## Development
+
+```bash
+composer install
+composer check      # coding standard, PHPStan and PHPUnit
+```
+
+GitHub Actions runs the tests on PHP 8.1 to 8.4, once with the lowest allowed dependencies, and checks the coding standard and PHPStan (level 8).
 
 ## License
 

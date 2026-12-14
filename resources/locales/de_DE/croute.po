@@ -1,0 +1,363 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The item has been deleted."
+msgstr "Der Eintrag wurde gelöscht."
+
+msgid "The item could not be deleted."
+msgstr "Der Eintrag konnte nicht gelöscht werden."
+
+msgid "The item could not be moved there."
+msgstr "Der Eintrag kann nicht dorthin verschoben werden."
+
+msgid "The item has been saved."
+msgstr "Der Eintrag wurde gespeichert."
+
+msgid "The item could not be saved. Please check the form."
+msgstr "Der Eintrag konnte nicht gespeichert werden. Bitte prüfen Sie das Formular."
+
+msgid "The menu has been created."
+msgstr "Das Menü wurde angelegt."
+
+msgid "The menu could not be saved. Please check the form."
+msgstr "Das Menü konnte nicht gespeichert werden. Bitte prüfen Sie das Formular."
+
+msgid "The menu has been saved."
+msgstr "Das Menü wurde gespeichert."
+
+msgid "The menu \"{0}\" has been deleted."
+msgstr "Das Menü „{0}“ wurde gelöscht."
+
+msgid "The menu could not be deleted."
+msgstr "Das Menü konnte nicht gelöscht werden."
+
+msgid "Link (address)"
+msgstr "Link (Adresse)"
+
+msgid "Page of this application"
+msgstr "Seite dieser Anwendung"
+
+msgid "Data source (records)"
+msgstr "Datenquelle (Datensätze)"
+
+msgid "Another menu"
+msgstr "Anderes Menü"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Divider"
+msgstr "Trennlinie"
+
+msgid "Application"
+msgstr "Anwendung"
+
+msgid "needs parameters"
+msgstr "braucht Parameter"
+
+msgid "Stored"
+msgstr "Gespeichert"
+
+msgid "Please enter a title."
+msgstr "Bitte geben Sie einen Titel ein."
+
+msgid "Please enter an address."
+msgstr "Bitte geben Sie eine Adresse ein."
+
+msgid "Only web, e-mail and phone links are allowed."
+msgstr "Erlaubt sind nur Web-, E-Mail- und Telefon-Links."
+
+msgid "Please choose a page."
+msgstr "Bitte wählen Sie eine Seite."
+
+msgid "The route needs a controller and an action."
+msgstr "Die Route braucht einen Controller und eine Aktion."
+
+msgid "Please choose a data source."
+msgstr "Bitte wählen Sie eine Datenquelle."
+
+msgid "Please choose a menu."
+msgstr "Bitte wählen Sie ein Menü."
+
+msgid "Icon names use lower-case letters, digits and \"-\"."
+msgstr "Icon-Namen bestehen aus Kleinbuchstaben, Ziffern und „-“."
+
+msgid "The end must not be before the start."
+msgstr "Das Ende darf nicht vor dem Beginn liegen."
+
+msgid "The parent item must belong to the same menu."
+msgstr "Der übergeordnete Eintrag muss zum selben Menü gehören."
+
+msgid "A menu cannot include itself."
+msgstr "Ein Menü kann sich nicht selbst einbinden."
+
+msgid "Use lower-case letters, digits, \"-\" and \"_\" only."
+msgstr "Nur Kleinbuchstaben, Ziffern, „-“ und „_“ verwenden."
+
+msgid "This handle is already in use."
+msgstr "Diese Kennung ist schon vergeben."
+
+msgid "Automatic menu (from the controllers)"
+msgstr "Automatisches Menü (aus den Controllern)"
+
+msgid "New item"
+msgstr "Neuer Eintrag"
+
+msgid "Edit item"
+msgstr "Eintrag bearbeiten"
+
+msgid "Maximum number"
+msgstr "Höchstanzahl"
+
+msgid "Levels"
+msgstr "Ebenen"
+
+msgid "Only below the record with the ID"
+msgstr "Nur unterhalb des Datensatzes mit der ID"
+
+msgid "Automatic menu"
+msgstr "Automatisches Menü"
+
+msgid "Type"
+msgstr "Art"
+
+msgid "Below"
+msgstr "Unterhalb von"
+
+msgid "(top level)"
+msgstr "(oberste Ebene)"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Pages take the title of the action if left empty; a data source without a title is inserted without a group."
+msgstr "Seiten übernehmen ohne Titel den Titel der Aktion; eine Datenquelle ohne Titel wird ohne Gruppe eingefügt."
+
+msgid "Title ({0})"
+msgstr "Titel ({0})"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Address ({0})"
+msgstr "Adresse ({0})"
+
+msgid "Only if it differs."
+msgstr "Nur wenn sie abweicht."
+
+msgid "Page"
+msgstr "Seite"
+
+msgid "(choose a page)"
+msgstr "(Seite wählen)"
+
+msgid "Parameters"
+msgstr "Parameter"
+
+msgid "For actions with parameters, separated by \"/\"."
+msgstr "Für Aktionen mit Parametern, getrennt durch „/“."
+
+msgid "Data source"
+msgstr "Datenquelle"
+
+msgid "(choose a data source)"
+msgstr "(Datenquelle wählen)"
+
+msgid "Only where {0} is"
+msgstr "Nur wo {0} gleich"
+
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+msgid "(default order)"
+msgstr "(Standardreihenfolge)"
+
+msgid "Direction"
+msgstr "Richtung"
+
+msgid "ascending"
+msgstr "aufsteigend"
+
+msgid "descending"
+msgstr "absteigend"
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "(choose a menu)"
+msgstr "(Menü wählen)"
+
+msgid "Its items are inserted here."
+msgstr "Seine Einträge werden hier eingefügt."
+
+msgid "Display"
+msgstr "Darstellung"
+
+msgid "Icon"
+msgstr "Icon"
+
+msgid "Bootstrap Icons name without \"bi-\"."
+msgstr "Name aus Bootstrap Icons ohne „bi-“."
+
+msgid "Opens"
+msgstr "Öffnet"
+
+msgid "in the same window"
+msgstr "im selben Fenster"
+
+msgid "in a new window"
+msgstr "in einem neuen Fenster"
+
+msgid "(default)"
+msgstr "(Standard)"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Short text below the title, where the theme shows one."
+msgstr "Kurzer Text unter dem Titel, wo das Theme einen zeigt."
+
+msgid "Badge"
+msgstr "Badge"
+
+msgid "Badge colour"
+msgstr "Badge-Farbe"
+
+msgid "Icon colour"
+msgstr "Icon-Farbe"
+
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Shown to"
+msgstr "Sichtbar für"
+
+msgid "everyone"
+msgstr "alle"
+
+msgid "guests only"
+msgstr "nur Gäste"
+
+msgid "signed-in users only"
+msgstr "nur angemeldete Benutzer"
+
+msgid "Visible from"
+msgstr "Sichtbar ab"
+
+msgid "Visible until"
+msgstr "Sichtbar bis"
+
+msgid "CSS classes"
+msgstr "CSS-Klassen"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "New menu"
+msgstr "Neues Menü"
+
+msgid "Menu settings"
+msgstr "Menü-Einstellungen"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Menus"
+msgstr "Menüs"
+
+msgid "There are no menus yet."
+msgstr "Es gibt noch keine Menüs."
+
+msgid "Create the first menu"
+msgstr "Erstes Menü anlegen"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Handle"
+msgstr "Kennung"
+
+msgid "Items"
+msgstr "Einträge"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete the menu \"{0}\" with all its items?"
+msgstr "Das Menü „{0}“ mit allen Einträgen löschen?"
+
+msgid "Automatic menus"
+msgstr "Automatische Menüs"
+
+msgid "Built from the #[Nav] attributes of your controllers. Show one directly with the handle \"auto:<name>\", or insert it into a menu with the data source \"{0}\"."
+msgstr "Entstehen aus den #[Nav]-Attributen Ihrer Controller. Direkt anzeigen mit der Kennung „auto:<name>“ oder in ein Menü einfügen mit der Datenquelle „{0}“."
+
+msgid "No controller is assigned to an automatic menu yet."
+msgstr "Noch kein Controller ist einem automatischen Menü zugeordnet."
+
+msgid "Handle: {0}. Drag items by the handle to sort or nest them; the arrows move them within their level."
+msgstr "Kennung: {0}. Einträge am Griff ziehen, um sie zu sortieren oder zu verschachteln; die Pfeile verschieben sie innerhalb ihrer Ebene."
+
+msgid "This menu has no items yet."
+msgstr "Dieses Menü hat noch keine Einträge."
+
+msgid "Add the first item"
+msgstr "Ersten Eintrag anlegen"
+
+msgid "The item could not be moved there. The page is reloaded."
+msgstr "Der Eintrag kann nicht dorthin verschoben werden. Die Seite wird neu geladen."
+
+msgid "Used in templates, e.g. $this->Croute->render('main'). Lower-case letters, digits, \"-\" and \"_\"."
+msgstr "Wird in Templates verwendet, z. B. $this->Croute->render('main'). Kleinbuchstaben, Ziffern, „-“ und „_“."
+
+msgid "page not found"
+msgstr "Seite nicht gefunden"
+
+msgid "inserted without a group"
+msgstr "ohne Gruppe eingefügt"
+
+msgid "inactive"
+msgstr "inaktiv"
+
+msgid "signed-in users"
+msgstr "angemeldete Benutzer"
+
+msgid "guests"
+msgstr "Gäste"
+
+msgid "time window"
+msgstr "Zeitfenster"
+
+msgid "Drag to move"
+msgstr "Ziehen zum Verschieben"
+
+msgid "Move up"
+msgstr "Nach oben"
+
+msgid "Move down"
+msgstr "Nach unten"
+
+msgid "Add a sub-item"
+msgstr "Untereintrag hinzufügen"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Delete \"{0}\" and the items below it?"
+msgstr "„{0}“ und die Einträge darunter löschen?"
+
+msgid "Delete \"{0}\"?"
+msgstr "„{0}“ löschen?"
