@@ -64,10 +64,15 @@ return [
 
     // Menu editor in the admin area.
     'admin' => [
-        // Routing prefix of the editor: /admin/croute/menus
+        // Routing prefix of the editor: /admin/croute/menus; false = no routes.
+        // Protect this prefix with your app's authentication/authorization.
         'prefix' => 'Admin',
         // Layout of the editor pages; null keeps the app's default.
         'layout' => null,
+        // true if the layout shows the `title` and `actions` view blocks and
+        // the breadcrumbs (as the Cronyx admin layout does); otherwise the
+        // editor renders its own page header.
+        'useBlocks' => false,
     ],
 
     // Checks the visibility of menu items beyond the built-in rules

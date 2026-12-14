@@ -136,6 +136,31 @@ $nodes = $this->Croute->menu('main');     // the nodes, to render yourself
 
 If a menu is empty or the Croute tables do not exist yet, Cronyx uses its configured menus.
 
+## Menu editor
+
+The editor lives below the admin prefix: `/admin/croute`. It lists the menus and edits each one as a tree:
+
+- drag items by their handle to sort and nest them (SortableJS, bundled), or use the arrow buttons,
+- one form for every item type: link, page of the app (picked from the discovered actions, with parameters), data source (with the options the source allows), another menu, heading, divider,
+- titles and addresses per language (`Croute.locales`); the first language is the main one,
+- active flag, visibility for guests or signed-in users, time window, badge, colours.
+
+The editor controllers extend your `App\Controller\AppController`, so your authentication and authorization apply. **Protect the admin prefix**; Croute has no access control of its own.
+
+```php
+'Croute' => [
+    'admin' => [
+        'prefix' => 'Admin',    // false: no routes, connect your own
+        'layout' => null,       // e.g. 'admin'
+        'useBlocks' => false,   // true if the layout shows the `title` and `actions` blocks and breadcrumbs
+    ],
+],
+```
+
+With Cronyx use `'useBlocks' => true`: the title, buttons and breadcrumbs then appear in its admin toolbar.
+
 ## License
 
 MIT
+
+Bundled: [SortableJS](https://github.com/SortableJS/Sortable) 1.15.7, MIT (`webroot/js/sortable.LICENSE`).

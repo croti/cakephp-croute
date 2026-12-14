@@ -33,6 +33,8 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
  * @property array<\Croute\Model\Entity\Item> $children
+ * @property \Croute\Model\Entity\Menu|null $included_menu
+ * @property array<string, \Cake\Datasource\EntityInterface> $_translations
  */
 class Item extends Entity
 {

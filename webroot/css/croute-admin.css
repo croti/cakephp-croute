@@ -1,0 +1,134 @@
+/*! Croute menu editor (MIT). Uses Bootstrap 5 variables where present. */
+.croute-tree-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.croute-tree-list .croute-tree-list {
+  margin-left: 1.75rem;
+  padding-left: .5rem;
+  border-left: 1px dashed var(--bs-border-color, #dee2e6);
+  /* Room to drop an item into an empty level. */
+  min-height: .5rem;
+}
+
+.croute-tree-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .5rem .5rem .25rem;
+  margin: .25rem 0;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: var(--bs-border-radius, .375rem);
+  background: var(--bs-body-bg, #fff);
+}
+
+.croute-tree-row:hover {
+  border-color: var(--bs-primary-border-subtle, #9ec5fe);
+}
+
+.croute-handle {
+  cursor: grab;
+  color: var(--bs-secondary-color, #6c757d);
+  padding: 0 .25rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.croute-handle:active {
+  cursor: grabbing;
+}
+
+.croute-tree-icon {
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.croute-tree-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.croute-tree-title {
+  font-weight: 600;
+  text-decoration: none;
+  margin-right: .375rem;
+}
+
+.croute-tree-type {
+  font-weight: 500;
+  vertical-align: .1em;
+}
+
+.croute-tree-meta {
+  font-size: .8125rem;
+  color: var(--bs-secondary-color, #6c757d);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.croute-tree-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.croute-tree-actions form {
+  display: none;
+}
+
+.croute-tree-actions .btn {
+  --bs-btn-padding-x: .375rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.croute-tree-actions .btn:hover,
+.croute-tree-actions .btn:focus-visible {
+  color: var(--bs-emphasis-color, #000);
+}
+
+.croute-tree-actions .btn.text-danger:hover {
+  color: var(--bs-danger, #dc3545) !important;
+}
+
+.croute-inactive > .croute-tree-row {
+  opacity: .6;
+}
+
+.croute-type-divider > .croute-tree-row,
+.croute-type-heading > .croute-tree-row {
+  background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.croute-ghost > .croute-tree-row {
+  border-style: dashed;
+  border-color: var(--bs-primary, #0d6efd);
+  opacity: .5;
+}
+
+.croute-busy {
+  pointer-events: none;
+  opacity: .7;
+}
+
+.croute-source-options {
+  margin-top: 1rem;
+  padding: 1rem 1rem 0;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: var(--bs-border-radius, .375rem);
+}
+
+.croute-source-options:empty {
+  display: none;
+}
+
+@media (max-width: 575.98px) {
+  .croute-tree-list .croute-tree-list {
+    margin-left: .75rem;
+  }
+
+  .croute-tree-meta {
+    white-space: normal;
+  }
+}

@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+
+namespace Croute\Controller;
+
+use App\Controller\AppController as BaseController;
+use Cake\Core\Configure;
+use Cake\Event\EventInterface;
+
+/**
+ * Base of the editor controllers. Extends the application's AppController,
+ * so its authentication, authorization and theme apply to the editor too.
+ */
+class AppController extends BaseController
+{
+    /**
+     * @return void
+     */
+    public function initialize(): void
+    {
+        parent::initialize();
+        if (!$this->components()->has('Flash')) {
+            $this->loadComponent('Flash');
+        }
+    }
+
+    /**
+     * Layout from `Croute.admin.layout`; whether the layout shows the title,
+     * actions and breadcrumbs (`Croute.admin.useBlocks`).
+     *
+     * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event
+     * @return void
+     */
+    public function beforeRender(EventInterface $event): void
+    {
+        parent::beforeRender($event);
+
+        $layout = Configure::read('Croute.admin.layout');
+        if (is_string($layout) && $layout !== '') {
+            $this->viewBuilder()->setLayout($layout);
+        }
+        $this->set('crouteUseBlocks', (bool)Configure::read('Croute.admin.useBlocks'));
+    }
+}

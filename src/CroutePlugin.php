@@ -7,6 +7,8 @@ use Cake\Cache\Cache;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
+use Cake\Routing\Route\DashedRoute;
+use Cake\Routing\RouteBuilder;
 
 /**
  * Croute navigation plugin.
@@ -16,7 +18,7 @@ class CroutePlugin extends BasePlugin
     /**
      * @var bool
      */
-    protected bool $routesEnabled = false;
+    protected bool $routesEnabled = true;
 
     /**
      * @var bool
@@ -49,6 +51,30 @@ class CroutePlugin extends BasePlugin
                 'duration' => '+1 day',
             ]);
         }
+    }
+
+    /**
+     * The menu editor below the admin prefix: /admin/croute/menus.
+     * Set `Croute.admin.prefix` to false (or load the plugin with
+     * `['routes' => false]`) to connect your own routes.
+     *
+     * @param \Cake\Routing\RouteBuilder $routes Route builder
+     * @return void
+     */
+    public function routes(RouteBuilder $routes): void
+    {
+        $prefix = Configure::read('Croute.admin.prefix');
+        if (!is_string($prefix) || $prefix === '') {
+            return;
+        }
+
+        $routes->prefix($prefix, function (RouteBuilder $routes): void {
+            $routes->plugin('Croute', ['path' => '/croute'], function (RouteBuilder $routes): void {
+                $routes->setRouteClass(DashedRoute::class);
+                $routes->connect('/', ['controller' => 'Menus', 'action' => 'index']);
+                $routes->fallbacks();
+            });
+        });
     }
 
     /**

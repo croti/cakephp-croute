@@ -42,6 +42,9 @@ class DiscoveryTest extends TestCase
             'Admin/Dashboard::index',
             'Admin/Users::index',
             'Admin/Users::edit',
+            // The menu editor; its other actions are #[Nav(hidden: true)].
+            'Croute.Admin/Menus::index',
+            'Croute.Admin/Menus::add',
             'Shop.Products::index',
         ], $keys);
     }
@@ -58,7 +61,7 @@ class DiscoveryTest extends TestCase
 
     public function testExcludes(): void
     {
-        Configure::write('Croute.discovery.exclude', ['Shop']);
+        Configure::write('Croute.discovery.exclude', ['Shop', 'Croute']);
         Configure::write('Croute.discovery.excludeControllers', ['App', 'Error', 'Admin/Users']);
 
         $keys = array_keys((new ControllerScanner())->scan(false));

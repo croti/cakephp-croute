@@ -69,6 +69,7 @@ class ItemsTable extends Table
             'translationTable' => 'Croute.ItemsTranslations',
             'defaultLocale' => CroutePlugin::locales()[0],
             'allowEmptyTranslations' => false,
+            'validator' => 'translation',
         ]);
 
         $this->belongsTo('Menus', [
@@ -167,6 +168,69 @@ class ItemsTable extends Table
     }
 
     /**
+     * Moves an item below another parent (null: top level) to a position
+     * among its new siblings (0: first), as the editor's drag & drop does.
+     *
+     * @param \Croute\Model\Entity\Item $item Item, freshly loaded
+     * @param int|null $parentId New parent
+     * @param int $position Position among the siblings
+     * @return bool False if the parent is the item itself, one of its
+     *   descendants or in another menu
+     */
+    public function moveItem(Item $item, ?int $parentId, int $position): bool
+    {
+        if ($parentId !== null) {
+            /** @var \Croute\Model\Entity\Item|null $parent */
+            $parent = $this->find()
+                ->select(['id', 'menu_id', 'lft', 'rght'])
+                ->where([$this->aliasField('id') => $parentId])
+                ->first();
+            if (
+                $parent === null
+                || $parent->id === $item->id
+                || $parent->menu_id !== $item->menu_id
+                || ($parent->lft > $item->lft && $parent->rght < $item->rght)
+            ) {
+                return false;
+            }
+        }
+
+        return $this->getConnection()->transactional(function () use ($item, $parentId, $position): bool {
+            if ($item->parent_id !== $parentId) {
+                $item->parent_id = $parentId;
+                if (!$this->save($item)) {
+                    return false;
+                }
+            }
+
+            $siblings = $this->find()
+                ->select(['id'])
+                ->where([
+                    $this->aliasField('menu_id') => $item->menu_id,
+                    $this->aliasField('parent_id') . ($parentId === null ? ' IS' : '') => $parentId,
+                ])
+                ->orderBy([$this->aliasField('lft') => 'ASC'])
+                ->all()
+                ->extract('id')
+                ->toList();
+            $index = (int)array_search($item->id, $siblings, true);
+            $position = max(0, min($position, count($siblings) - 1));
+
+            $fresh = $this->get($item->id);
+            $tree = $this->tree($item->menu_id);
+            if ($index > $position) {
+                $tree->moveUp($fresh, $index - $position);
+            } elseif ($index < $position) {
+                $tree->moveDown($fresh, $position - $index);
+            }
+            // Tree moves fire no save events.
+            MenuCache::bump();
+
+            return true;
+        });
+    }
+
+    /**
      * @param \Cake\Validation\Validator $validator Validator
      * @return \Cake\Validation\Validator
      */
@@ -248,6 +312,25 @@ class ItemsTable extends Table
                 'message' => __d('croute', 'The end must not be before the start.'),
             ])
             ->allowEmptyArray('permissions');
+    }
+
+    /**
+     * Translated titles and addresses (`_translations` in forms).
+     *
+     * @param \Cake\Validation\Validator $validator Validator
+     * @return \Cake\Validation\Validator
+     */
+    public function validationTranslation(Validator $validator): Validator
+    {
+        return $validator
+            ->allowEmptyString('title')
+            ->maxLength('title', 255)
+            ->allowEmptyString('url')
+            ->maxLength('url', 2048)
+            ->add('url', 'safe', [
+                'rule' => [static::class, 'isSafeUrl'],
+                'message' => __d('croute', 'Only web, e-mail and phone links are allowed.'),
+            ]);
     }
 
     /**

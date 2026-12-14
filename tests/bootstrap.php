@@ -18,6 +18,7 @@ use Cake\I18n\I18n;
 use Cake\Routing\Router;
 use Croute\CroutePlugin;
 use Migrations\TestSuite\Migrator;
+use TestApp\Controller\AppController;
 
 $findRoot = function (string $root): string {
     do {
@@ -48,6 +49,10 @@ spl_autoload_register(function (string $class) use ($pluginRoot): void {
         }
     }
 });
+// The editor controllers extend the application's AppController; use the
+// test app's, also when the plugin lives inside an application.
+class_alias(AppController::class, 'App\Controller\AppController');
+
 $tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'croute-tests' . DIRECTORY_SEPARATOR;
 
 if (!defined('DS')) {
@@ -92,7 +97,7 @@ Configure::write('App', [
     'cssBaseUrl' => 'css/',
     'paths' => [
         'plugins' => [ROOT . DS . 'tests' . DS . 'plugins' . DS],
-        'templates' => [ROOT . DS . 'templates' . DS],
+        'templates' => [ROOT . DS . 'tests' . DS . 'TestApp' . DS . 'templates' . DS],
         'locales' => [ROOT . DS . 'resources' . DS . 'locales' . DS],
     ],
 ]);
