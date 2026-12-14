@@ -8,7 +8,7 @@ Flexible navigation for CakePHP 5: menus built from your controllers, edited in 
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.2+
 - CakePHP 5.2+
 - cakephp/migrations to create the tables
 
@@ -174,7 +174,7 @@ composer install
 composer check      # coding standard, PHPStan and PHPUnit
 ```
 
-GitHub Actions runs the tests on PHP 8.1 to 8.4, once with the lowest allowed dependencies, and checks the coding standard and PHPStan (level 8).
+GitHub Actions runs the tests on PHP 8.2 to 8.4, once with the lowest allowed dependencies, and checks the coding standard and PHPStan (level 8).
 
 ## License
 
