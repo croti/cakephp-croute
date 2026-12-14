@@ -36,6 +36,18 @@ unset($findRoot);
 require_once $vendorRoot . '/vendor/autoload.php';
 
 $pluginRoot = dirname(__DIR__);
+
+// Test application classes (controllers for the discovery tests).
+spl_autoload_register(function (string $class) use ($pluginRoot): void {
+    foreach (['TestApp\\' => '/tests/TestApp/src/', 'Shop\\' => '/tests/TestApp/plugins/Shop/src/'] as $prefix => $dir) {
+        if (str_starts_with($class, $prefix)) {
+            $file = $pluginRoot . $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) {
+                require $file;
+            }
+        }
+    }
+});
 $tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'croute-tests' . DIRECTORY_SEPARATOR;
 
 if (!defined('DS')) {
@@ -43,7 +55,7 @@ if (!defined('DS')) {
 }
 define('ROOT', $pluginRoot);
 define('APP_DIR', 'TestApp');
-define('APP', ROOT . DS . 'tests' . DS . 'TestApp' . DS);
+define('APP', ROOT . DS . 'tests' . DS . 'TestApp' . DS . 'src' . DS);
 define('WWW_ROOT', ROOT . DS . 'webroot' . DS);
 define('CONFIG', ROOT . DS . 'tests' . DS . 'config' . DS);
 define('TMP', $tmp);

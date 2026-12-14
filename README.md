@@ -42,6 +42,35 @@ $items->tree($menuId)->moveUp($item);
 $nested = $items->find('menu', menuId: $menuId)->find('threaded')->toArray();
 ```
 
+## Menus from your controllers
+
+Croute finds the actions of your app and all plugins, including prefixes such as `Admin`. The menu editor offers them as link targets; with the `#[Nav]` attribute they also build automatic menus:
+
+```php
+use Croute\Attribute\Nav;
+
+#[Nav(label: 'Posts', icon: 'file-text', group: 'Content', menu: 'admin', order: 10)]
+class PostsController extends AppController
+{
+    public function index() {}            // in the "admin" menu (from the class attribute)
+
+    #[Nav(label: 'New post', icon: 'plus-lg', order: 20)]
+    public function add() {}              // in the menu too, same group
+
+    public function view(int $id) {}      // link target only (needs a parameter)
+
+    #[Nav(hidden: true)]
+    public function export() {}           // never offered
+}
+```
+
+```php
+$targets = (new \Croute\Discovery\ControllerScanner())->scan();   // all actions
+$admin = (new \Croute\Discovery\AutoMenu())->build('admin');       // nested by group
+```
+
+Groups nest with `/` (`'Content/Media'`); their label, icon and order come from `Croute.groups`. Labels are translated with `__d()` (domain: the plugin, or `default` for the app).
+
 ## License
 
 MIT

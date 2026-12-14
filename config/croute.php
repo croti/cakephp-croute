@@ -51,7 +51,16 @@ return [
         'plugins' => true,
         // Never scanned.
         'exclude' => ['DebugKit', 'Migrations', 'BootstrapUI', 'Bake'],
+        // Controllers never scanned (names without "Controller", with prefix
+        // or plugin where needed: 'Error', 'Admin/Settings', 'Shop.Carts').
+        'excludeControllers' => ['App', 'Error', 'Pages'],
     ],
+
+    // Groups of automatic menus (#[Nav(group: ...)]), keyed by group path:
+    //
+    //     'Content' => ['label' => 'Content', 'icon' => 'folder', 'order' => 10],
+    //     'Content/Media' => ['icon' => 'images'],
+    'groups' => [],
 
     // Menu editor in the admin area.
     'admin' => [
