@@ -34,7 +34,9 @@ class ItemsTableTest extends TestCase
         /** @var \Croute\Model\Table\MenusTable $menus */
         $menus = $this->getTableLocator()->get('Croute.Menus');
         $this->Menus = $menus;
-        $this->Items = $menus->Items;
+        /** @var \Croute\Model\Table\ItemsTable $items */
+        $items = $this->getTableLocator()->get('Croute.Items');
+        $this->Items = $items;
     }
 
     public function tearDown(): void
@@ -93,7 +95,7 @@ class ItemsTableTest extends TestCase
         $b = $this->item($main, 'B');
         $this->item($footer, 'F');
 
-        $this->Items->scopeToMenu($main)->moveUp($b);
+        $this->Items->tree($main)->moveUp($b);
 
         $this->assertSame(['B', 'A'], $this->Items->find('menu', menuId: $main)->all()->extract('title')->toList());
         $this->assertSame(1, $this->Items->find()->where(['title' => 'F'])->firstOrFail()->lft);
@@ -118,7 +120,7 @@ class ItemsTableTest extends TestCase
         $this->item($main, 'A1', $a->id);
         $this->item($main, 'B');
 
-        $this->Items->deleteOrFail($a);
+        $this->Items->deleteOrFail($this->Items->get($a->id));
 
         $this->assertSame(['B'], $this->Items->find()->all()->extract('title')->toList());
     }
@@ -201,7 +203,7 @@ class ItemsTableTest extends TestCase
         $item = $this->item($menu, 'About us', null, ['url' => '/about']);
         $this->item($menu, 'Blog', null, ['url' => '/blog']);
 
-        $item->translation('de_DE')->set(['title' => 'Über uns', 'url' => '/ueber-uns'], ['guard' => false]);
+        $item->translation('de_DE')->patch(['title' => 'Über uns', 'url' => '/ueber-uns'], ['guard' => false]);
         $this->Items->saveOrFail($item);
 
         I18n::setLocale('de_DE');

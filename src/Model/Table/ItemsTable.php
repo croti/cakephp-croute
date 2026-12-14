@@ -8,22 +8,23 @@ use Cake\Core\Configure;
 use Cake\Database\Schema\TableSchemaInterface;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
+use Cake\ORM\Behavior\TreeBehavior;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use Croute\CroutePlugin;
 use Croute\Model\Entity\Item;
+use function Cake\I18n\__d;
 
 /**
  * Menu items: one tree per menu (Tree behavior scoped by `menu_id`),
  * title and URL translatable (Translate behavior, ShadowTable).
  *
- * @property \Croute\Model\Table\MenusTable&\Cake\ORM\Association\BelongsTo $Menus
- * @property \Croute\Model\Table\MenusTable&\Cake\ORM\Association\BelongsTo $IncludedMenus
- * @property \Croute\Model\Table\ItemsTable&\Cake\ORM\Association\BelongsTo $ParentItems
- * @property \Croute\Model\Table\ItemsTable&\Cake\ORM\Association\HasMany $ChildItems
- * @mixin \Cake\ORM\Behavior\TreeBehavior
+ * @property \Cake\ORM\Association\BelongsTo<\Croute\Model\Table\MenusTable> $Menus
+ * @property \Cake\ORM\Association\BelongsTo<\Croute\Model\Table\MenusTable> $IncludedMenus
+ * @property \Cake\ORM\Association\BelongsTo<\Croute\Model\Table\ItemsTable> $ParentItems
+ * @property \Cake\ORM\Association\HasMany<\Croute\Model\Table\ItemsTable> $ChildItems
  * @mixin \Cake\ORM\Behavior\TranslateBehavior
  * @method \Croute\Model\Entity\Item newEmptyEntity()
  * @method \Croute\Model\Entity\Item newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
@@ -99,7 +100,7 @@ class ItemsTable extends Table
                     ->first()['menu_id'] ?? null;
             }
             if ($menuId !== null) {
-                $this->scopeToMenu((int)$menuId);
+                $this->tree((int)$menuId);
             }
         };
         $this->getEventManager()->on('Model.beforeSave', ['priority' => 1], $scope);
@@ -132,25 +133,30 @@ class ItemsTable extends Table
     }
 
     /**
-     * Limit the Tree behavior (moveUp, recover, ...) to one menu.
+     * The Tree behavior limited to one menu, for moveUp(), moveDown(),
+     * recover() and the other tree methods:
+     *
+     *     $items->tree($menuId)->moveUp($item);
      *
      * @param int $menuId Menu id
-     * @return $this
+     * @return \Cake\ORM\Behavior\TreeBehavior
      */
-    public function scopeToMenu(int $menuId)
+    public function tree(int $menuId): TreeBehavior
     {
-        $this->behaviors()->get('Tree')->setConfig('scope', [$this->aliasField('menu_id') => $menuId], false);
+        /** @var \Cake\ORM\Behavior\TreeBehavior $tree */
+        $tree = $this->getBehavior('Tree');
+        $tree->setConfig('scope', [$this->aliasField('menu_id') => $menuId], false);
 
-        return $this;
+        return $tree;
     }
 
     /**
      * Items of one menu in tree order: `find('menu', menuId: 1)`.
      * Combine with `find('threaded')` for a nested result.
      *
-     * @param \Cake\ORM\Query\SelectQuery $query Query
+     * @param \Cake\ORM\Query\SelectQuery<\Croute\Model\Entity\Item> $query Query
      * @param int $menuId Menu id
-     * @return \Cake\ORM\Query\SelectQuery
+     * @return \Cake\ORM\Query\SelectQuery<\Croute\Model\Entity\Item>
      */
     public function findMenu(SelectQuery $query, int $menuId): SelectQuery
     {
@@ -165,13 +171,22 @@ class ItemsTable extends Table
      */
     public function validationDefault(Validator $validator): Validator
     {
-        $is = fn (string ...$types) => fn (array $context): bool => in_array(
+        $is = fn(string ...$types) => fn(array $context): bool => in_array(
             $context['data']['type'] ?? ($context['newRecord'] ? Item::TYPE_LINK : null),
             $types,
             true,
         );
 
+        // Required on create for the types that need them.
+        $required = fn(string ...$types) => fn(array $context): bool => $context['newRecord']
+            && $is(...$types)($context);
+
         return $validator
+            ->requirePresence('title', $required(Item::TYPE_LINK, Item::TYPE_ROUTE, Item::TYPE_HEADING))
+            ->requirePresence('url', $required(Item::TYPE_LINK))
+            ->requirePresence('route', $required(Item::TYPE_ROUTE))
+            ->requirePresence('source', $required(Item::TYPE_SOURCE))
+            ->requirePresence('included_menu_id', $required(Item::TYPE_MENU))
             ->requirePresence('menu_id', 'create')
             ->integer('menu_id')
             ->allowEmptyString('parent_id')
@@ -203,7 +218,11 @@ class ItemsTable extends Table
                 $is(Item::TYPE_MENU),
             )
             ->allowEmptyString('icon')
-            ->regex('icon', '/^[a-z0-9][a-z0-9-]*$/', __d('croute', 'Icon names use lower-case letters, digits and "-".'))
+            ->regex(
+                'icon',
+                '/^[a-z0-9][a-z0-9-]*$/',
+                __d('croute', 'Icon names use lower-case letters, digits and "-".'),
+            )
             ->allowEmptyString('target')
             ->inList('target', ['_self', '_blank'])
             ->allowEmptyString('css_class')

@@ -8,11 +8,12 @@ use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use function Cake\I18n\__d;
 
 /**
  * Menus: one row per navigation (main, footer, ...), addressed by handle.
  *
- * @property \Croute\Model\Table\ItemsTable&\Cake\ORM\Association\HasMany $Items
+ * @property \Cake\ORM\Association\HasMany<\Croute\Model\Table\ItemsTable> $Items
  * @method \Croute\Model\Entity\Menu newEmptyEntity()
  * @method \Croute\Model\Entity\Menu newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
  * @method \Croute\Model\Entity\Menu get(mixed $primaryKey, array<string, mixed>|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
@@ -87,9 +88,9 @@ class MenusTable extends Table
     /**
      * Finder for a menu by its handle: `find('handle', handle: 'main')`.
      *
-     * @param \Cake\ORM\Query\SelectQuery $query Query
+     * @param \Cake\ORM\Query\SelectQuery<\Croute\Model\Entity\Menu> $query Query
      * @param string $handle Handle
-     * @return \Cake\ORM\Query\SelectQuery
+     * @return \Cake\ORM\Query\SelectQuery<\Croute\Model\Entity\Menu>
      */
     public function findHandle(SelectQuery $query, string $handle): SelectQuery
     {

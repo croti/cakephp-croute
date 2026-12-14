@@ -13,8 +13,9 @@ declare(strict_types=1);
 use Cake\Cache\Cache;
 use Cake\Core\Configure;
 use Cake\Core\Plugin;
-use Cake\Routing\Router;
 use Cake\Datasource\ConnectionManager;
+use Cake\I18n\I18n;
+use Cake\Routing\Router;
 use Croute\CroutePlugin;
 use Migrations\TestSuite\Migrator;
 
@@ -83,6 +84,9 @@ Configure::write('App', [
         'locales' => [ROOT . DS . 'resources' . DS . 'locales' . DS],
     ],
 ]);
+
+// Independent of the machine's locale.
+I18n::setLocale('en_US');
 
 Cache::setConfig([
     '_cake_translations_' => ['className' => 'Array'],
