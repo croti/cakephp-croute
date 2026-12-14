@@ -3,6 +3,11 @@
     "description": "Croute: flexible navigation for CakePHP 5. Menus from controllers, an admin editor and database records, nested and multilingual.",
     "type": "cakephp-plugin",
     "keywords": ["cakephp", "navigation", "menu", "menus", "breadcrumbs", "tree"],
+    "homepage": "https://github.com/croti/cakephp-croute",
+    "support": {
+        "issues": "https://github.com/croti/cakephp-croute/issues",
+        "source": "https://github.com/croti/cakephp-croute"
+    },
     "license": "MIT",
     "require": {
         "php": ">=8.1",

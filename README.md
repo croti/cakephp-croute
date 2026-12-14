@@ -1,5 +1,7 @@
 # Croute
 
+[![CI](https://github.com/croti/cakephp-croute/actions/workflows/ci.yml/badge.svg)](https://github.com/croti/cakephp-croute/actions/workflows/ci.yml)
+
 Flexible navigation for CakePHP 5: menus built from your controllers, edited in an admin screen and filled with database records. Any depth, multilingual, independent of the theme.
 
 > Work in progress.
