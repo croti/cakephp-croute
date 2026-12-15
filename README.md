@@ -170,6 +170,38 @@ All texts of the plugin are in English and run through `__d('croute', …)`. A G
 
 To translate into another language, translate a copy of `resources/locales/croute.pot` and save it as `resources/locales/<locale>/croute.po` in your app. A file there takes precedence over the plugin's own, so the same way replaces the German texts. Menu titles you enter in the editor are not part of these files: they are stored per language in `croute_items_translations`.
 
+## Testing your app
+
+Croute ships fixtures for its tables, so your integration tests can build a menu. Create the tables with the plugin's migrations in `tests/bootstrap.php`. Menus are cached in `tmp/cache/croute`, which your running app uses as well; give the tests a cache that keeps nothing, so they neither see the app's menus nor leave their own behind:
+
+```php
+(new Migrator())->runMany([[], ['plugin' => 'Croute']]);
+
+Cache::setConfig('_croute_', ['className' => NullEngine::class]);
+```
+
+Then list the fixtures and save the menu your page needs:
+
+```php
+protected array $fixtures = ['plugin.Croute.Menus', 'plugin.Croute.Items', 'plugin.Croute.ItemsTranslations'];
+
+public function testBreadcrumbs(): void
+{
+    $menus = $this->getTableLocator()->get('Croute.Menus');
+    $menu = $menus->saveOrFail($menus->newEntity(['handle' => 'main', 'name' => 'Main']));
+    $items = $this->getTableLocator()->get('Croute.Items');
+    $items->saveOrFail($items->newEntity([
+        'menu_id' => $menu->id, 'type' => 'route', 'title' => 'Blog',
+        'route' => ['controller' => 'Blog', 'action' => 'index'],
+    ]));
+
+    $this->get('/blog');
+    $this->assertResponseContains('Blog');
+}
+```
+
+The fixtures use the plugin's table classes, so they also work in apps that turn off fallback table classes (the CakePHP 5 default).
+
 ## Development
 
 ```bash

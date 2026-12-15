@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace Croute\Test\Fixture;
 
-use Cake\TestSuite\Fixture\TestFixture;
+use Croute\Model\Table\ItemsTranslationsTable;
 
-class ItemsTranslationsFixture extends TestFixture
+class ItemsTranslationsFixture extends CrouteFixture
 {
     public string $table = 'croute_items_translations';
+
+    protected string $tableClass = ItemsTranslationsTable::class;
 
     /**
      * @var array<array<string, mixed>>
