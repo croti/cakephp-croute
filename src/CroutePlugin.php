@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Croute;
 
 use Cake\Cache\Cache;
+use Cake\Console\CommandCollection;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\Plugin;
@@ -11,6 +12,8 @@ use Cake\Core\PluginApplicationInterface;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
 use Cake\Utility\Inflector;
+use Croute\Command\InstallCommand;
+use Croute\Install\AppConfigFile;
 
 /**
  * Croute navigation plugin.
@@ -30,7 +33,7 @@ class CroutePlugin extends BasePlugin
     /**
      * @var bool
      */
-    protected bool $consoleEnabled = false;
+    protected bool $consoleEnabled = true;
 
     /**
      * @var bool
@@ -176,6 +179,15 @@ class CroutePlugin extends BasePlugin
     }
 
     /**
+     * @param \Cake\Console\CommandCollection $commands Commands
+     * @return \Cake\Console\CommandCollection
+     */
+    public function console(CommandCollection $commands): CommandCollection
+    {
+        return $commands->add('croute install', InstallCommand::class);
+    }
+
+    /**
      * The menu editor at `Croute.editor.path`, by default /admin/croute.
      * The path may lie in any area or none; the routing prefix is
      * `Croute.editor.prefix` (default `Manage`). Set the path to false (or
@@ -214,6 +226,7 @@ class CroutePlugin extends BasePlugin
     {
         /** @var array<string, mixed> $defaults */
         $defaults = require dirname(__DIR__) . DS . 'config' . DS . 'croute.php';
+        $defaults = static::merge($defaults, static::legacyEditor(AppConfigFile::read()));
         $config = (array)Configure::read('Croute', []);
         $config = static::legacyEditor($config);
         Configure::write('Croute', static::merge($defaults, $config));

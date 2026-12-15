@@ -17,8 +17,10 @@ Flexible navigation for CakePHP 5: menus built from your controllers, edited in 
 ```bash
 composer require croti/cakephp-croute
 bin/cake plugin load Croute
-bin/cake migrations migrate -p Croute
+bin/cake croute install
 ```
+
+`bin/cake croute install` asks for the languages of menu titles and the editor's address and routing prefix, then runs the migrations and creates a first menu (`main`) when there is none and writes them to `config/croute.php` of your app, which the plugin reads by itself (`config/app.php` still wins over it). Options answer the questions (`bin/cake croute install --help`); `--yes` asks nothing and keeps the current values. Run it again at any time, e.g. after an update.
 
 ## Configuration
 
