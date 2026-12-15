@@ -9,6 +9,7 @@ use Cake\Core\Configure;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
+use Cake\Utility\Inflector;
 
 /**
  * Croute navigation plugin.
@@ -54,27 +55,30 @@ class CroutePlugin extends BasePlugin
     }
 
     /**
-     * The menu editor below the admin prefix: /admin/croute/menus.
-     * Set `Croute.admin.prefix` to false (or load the plugin with
-     * `['routes' => false]`) to connect your own routes.
+     * The menu editor at `Croute.editor.path`, by default /admin/croute.
+     * The path may lie in any area or none; the controllers always use the
+     * plugin's own `Manage` prefix. Set the path to false (or load the plugin
+     * with `['routes' => false]`) to connect your own routes.
      *
      * @param \Cake\Routing\RouteBuilder $routes Route builder
      * @return void
      */
     public function routes(RouteBuilder $routes): void
     {
-        $prefix = Configure::read('Croute.admin.prefix');
-        if (!is_string($prefix) || $prefix === '') {
+        $path = Configure::read('Croute.editor.path');
+        if (!is_string($path) || trim($path, '/') === '') {
             return;
         }
 
-        $routes->prefix($prefix, function (RouteBuilder $routes): void {
-            $routes->plugin('Croute', ['path' => '/croute'], function (RouteBuilder $routes): void {
+        $routes->scope(
+            '/' . trim($path, '/'),
+            ['plugin' => 'Croute', 'prefix' => 'Manage'],
+            function (RouteBuilder $routes): void {
                 $routes->setRouteClass(DashedRoute::class);
                 $routes->connect('/', ['controller' => 'Menus', 'action' => 'index']);
                 $routes->fallbacks();
-            });
-        });
+            },
+        );
     }
 
     /**
@@ -88,7 +92,9 @@ class CroutePlugin extends BasePlugin
     {
         /** @var array<string, mixed> $defaults */
         $defaults = require dirname(__DIR__) . DS . 'config' . DS . 'croute.php';
-        Configure::write('Croute', static::merge($defaults, (array)Configure::read('Croute', [])));
+        $config = (array)Configure::read('Croute', []);
+        $config = static::legacyEditor($config);
+        Configure::write('Croute', static::merge($defaults, $config));
     }
 
     /**
@@ -130,5 +136,31 @@ class CroutePlugin extends BasePlugin
         }
 
         return $locales;
+    }
+
+    /**
+     * Read the editor settings of older configs (`Croute.admin`, with a
+     * routing `prefix`) as `Croute.editor`.
+     *
+     * @param array<string, mixed> $config App config
+     * @return array<string, mixed>
+     */
+    protected static function legacyEditor(array $config): array
+    {
+        if (!isset($config['admin']) || !is_array($config['admin'])) {
+            return $config;
+        }
+        $editor = $config['admin'];
+        if (array_key_exists('prefix', $editor)) {
+            $prefix = $editor['prefix'];
+            $editor['path'] = is_string($prefix) && $prefix !== ''
+                ? '/' . Inflector::dasherize($prefix) . '/croute'
+                : false;
+            unset($editor['prefix']);
+        }
+        $config['editor'] = $editor + (array)($config['editor'] ?? []);
+        unset($config['admin']);
+
+        return $config;
     }
 }

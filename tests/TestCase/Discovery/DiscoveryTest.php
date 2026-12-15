@@ -43,8 +43,8 @@ class DiscoveryTest extends TestCase
             'Admin/Users::index',
             'Admin/Users::edit',
             // The menu editor; its other actions are #[Nav(hidden: true)].
-            'Croute.Admin/Menus::index',
-            'Croute.Admin/Menus::add',
+            'Croute.Manage/Menus::index',
+            'Croute.Manage/Menus::add',
             'Shop.Products::index',
         ], $keys);
     }

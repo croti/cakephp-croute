@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Croute\Controller\Admin;
+namespace Croute\Controller\Manage;
 
 use Cake\Http\Response;
 use Croute\Attribute\Nav;

@@ -25,8 +25,8 @@ class AppController extends BaseController
     }
 
     /**
-     * Layout from `Croute.admin.layout`; whether the layout shows the title,
-     * actions and breadcrumbs (`Croute.admin.useBlocks`).
+     * Layout from `Croute.editor.layout`; whether the layout shows the title,
+     * actions and breadcrumbs (`Croute.editor.useBlocks`).
      *
      * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event
      * @return void
@@ -35,10 +35,10 @@ class AppController extends BaseController
     {
         parent::beforeRender($event);
 
-        $layout = Configure::read('Croute.admin.layout');
+        $layout = Configure::read('Croute.editor.layout');
         if (is_string($layout) && $layout !== '') {
             $this->viewBuilder()->setLayout($layout);
         }
-        $this->set('crouteUseBlocks', (bool)Configure::read('Croute.admin.useBlocks'));
+        $this->set('crouteUseBlocks', (bool)Configure::read('Croute.editor.useBlocks'));
     }
 }

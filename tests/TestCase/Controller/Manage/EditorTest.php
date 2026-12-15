@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace Croute\Test\TestCase\Controller\Admin;
+namespace Croute\Test\TestCase\Controller\Manage;
 
 use Cake\Core\Configure;
 use Cake\Http\Exception\MethodNotAllowedException;
 use Cake\I18n\I18n;
+use Cake\Routing\Exception\MissingRouteException;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Croute\CroutePlugin;
@@ -63,6 +64,46 @@ class EditorTest extends TestCase
                 'url' => '/' . strtolower($title),
             ]))->id;
         }
+    }
+
+    public function testEditorAtAnotherPath(): void
+    {
+        Configure::write('Croute.editor.path', '/backend/menus');
+
+        $this->get('/backend/menus');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('/backend/menus/menus/view/' . $this->menuId);
+    }
+
+    public function testEditorWithoutArea(): void
+    {
+        Configure::write('Croute.editor.path', '/croute');
+
+        $this->get('/croute/menus/view/' . $this->menuId);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('/croute/items/move/__ID__');
+    }
+
+    public function testNoRoutesWithoutPath(): void
+    {
+        Configure::write('Croute.editor.path', false);
+        $this->expectException(MissingRouteException::class);
+
+        $this->get('/admin/croute');
+    }
+
+    public function testOlderAdminConfigIsRead(): void
+    {
+        $saved = Configure::read('Croute');
+        Configure::write('Croute', ['admin' => ['prefix' => 'Backend', 'useBlocks' => true]]);
+        CroutePlugin::loadConfig();
+        $editor = Configure::read('Croute.editor');
+        Configure::write('Croute', $saved);
+
+        $this->assertSame('/backend/croute', $editor['path']);
+        $this->assertTrue($editor['useBlocks']);
     }
 
     public function tearDown(): void

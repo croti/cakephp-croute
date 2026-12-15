@@ -2,7 +2,7 @@
 /**
  * Page header of the editor pages.
  *
- * With `Croute.admin.useBlocks` the title, breadcrumbs and actions go to the
+ * With `Croute.editor.useBlocks` the title, breadcrumbs and actions go to the
  * layout (blocks `title`, `actions` and the Breadcrumbs helper), otherwise
  * they are rendered here.
  *

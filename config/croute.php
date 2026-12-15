@@ -62,11 +62,12 @@ return [
     //     'Content/Media' => ['icon' => 'images'],
     'groups' => [],
 
-    // Menu editor in the admin area.
-    'admin' => [
-        // Routing prefix of the editor: /admin/croute/menus; false = no routes.
-        // Protect this prefix with your app's authentication/authorization.
-        'prefix' => 'Admin',
+    // Menu editor. (Older configs under the key 'admin' are still read.)
+    'editor' => [
+        // URL path of the editor, in any area or none: '/admin/croute',
+        // '/backend/menus', '/croute'. false = no routes, connect your own.
+        // Protect this path with your app's authentication/authorization.
+        'path' => '/admin/croute',
         // Layout of the editor pages; null keeps the app's default.
         'layout' => null,
         // true if the layout shows the `title` and `actions` view blocks and

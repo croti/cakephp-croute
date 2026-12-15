@@ -140,24 +140,26 @@ If a menu is empty or the Croute tables do not exist yet, Cronyx uses its config
 
 ## Menu editor
 
-The editor lives below the admin prefix: `/admin/croute`. It lists the menus and edits each one as a tree:
+The editor lives at `/admin/croute` by default. The path is free: put it into any area of your app, such as `/backend/menus`, or into none, such as `/croute` (`Croute.editor.path`). It lists the menus and edits each one as a tree:
 
 - drag items by their handle to sort and nest them (SortableJS, bundled), or use the arrow buttons,
 - one form for every item type: link, page of the app (picked from the discovered actions, with parameters), data source (with the options the source allows), another menu, heading, divider,
 - titles and addresses per language (`Croute.locales`); the first language is the main one,
 - active flag, visibility for guests or signed-in users, time window, badge, colours.
 
-The editor controllers extend your `App\Controller\AppController`, so your authentication and authorization apply. **Protect the admin prefix**; Croute has no access control of its own.
+The editor controllers extend your `App\Controller\AppController`, so your authentication and authorization apply. **Protect the editor's path**; Croute has no access control of its own. The controllers use the plugin's own routing prefix `Manage` (`Croute\Controller\Manage\…`), whatever the path is, so rules for your app's `Admin` prefix do not cover them: check the path or the plugin instead.
 
 ```php
 'Croute' => [
-    'admin' => [
-        'prefix' => 'Admin',    // false: no routes, connect your own
-        'layout' => null,       // e.g. 'admin'
-        'useBlocks' => false,   // true if the layout shows the `title` and `actions` blocks and breadcrumbs
+    'editor' => [
+        'path' => '/admin/croute',  // any path; false: no routes, connect your own
+        'layout' => null,           // e.g. 'admin'
+        'useBlocks' => false,       // true if the layout shows the `title` and `actions` blocks and breadcrumbs
     ],
 ],
 ```
+
+To link to the editor, for example from a menu, use the route `['plugin' => 'Croute', 'prefix' => 'Manage', 'controller' => 'Menus', 'action' => 'index']`; it follows the path you set. Older configs with `'admin' => ['prefix' => 'Admin']` still work and become the path `/admin/croute`, but links with `'prefix' => 'Admin'` must change to `'Manage'`.
 
 With Cronyx use `'useBlocks' => true`: the title, buttons and breadcrumbs then appear in its admin toolbar.
 
