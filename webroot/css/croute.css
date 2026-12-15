@@ -1,0 +1,106 @@
+/*
+ * Croute front end: dropdown levels and mega menus of CrouteHelper::navbar().
+ * Needs Bootstrap 5 (CSS and the dropdown script); Bootstrap Icons optional.
+ * A mega menu item is position-static: the panel is centred below the
+ * navbar (Bootstrap's .navbar is its containing block) or spans it.
+ */
+
+.dropdown-item.croute-level-1 { padding-left: 1.75rem; }
+.dropdown-item.croute-level-2 { padding-left: 2.5rem; }
+.dropdown-item.croute-level-3,
+.dropdown-item.croute-level-4 { padding-left: 3.25rem; }
+
+.croute-mega-item > .croute-mega {
+    padding: 1rem;
+}
+
+.croute-mega .dropdown-item {
+    border-radius: var(--bs-border-radius);
+    white-space: normal;
+}
+
+.croute-mega-intro {
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color-translucent);
+    margin-bottom: 1rem;
+    padding-bottom: .75rem;
+}
+
+.croute-mega-heading {
+    color: var(--bs-secondary-color);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    margin: 0 0 .5rem;
+    padding: 0 var(--bs-dropdown-item-padding-x, 1rem);
+    text-transform: uppercase;
+}
+
+.croute-mega-heading a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.croute-mega-heading a:hover,
+.croute-mega-heading a:focus-visible {
+    color: var(--bs-emphasis-color);
+}
+
+.croute-mega-links {
+    margin: 0;
+}
+
+.croute-mega-link {
+    align-items: flex-start;
+    display: flex;
+    gap: .625rem;
+}
+
+.croute-mega-icon {
+    flex: none;
+    font-size: 1.125rem;
+    line-height: 1.4;
+}
+
+.croute-mega-text {
+    display: block;
+    min-width: 0;
+}
+
+.croute-mega-title {
+    display: block;
+    font-weight: 500;
+}
+
+.croute-mega-description {
+    color: var(--bs-secondary-color);
+    display: block;
+    font-size: .875em;
+}
+
+.croute-mega-link.active .croute-mega-description,
+.croute-mega-link:active .croute-mega-description {
+    color: inherit;
+    opacity: .85;
+}
+
+.croute-mega-sub .dropdown-item {
+    font-size: .875em;
+    padding-left: 2.5rem;
+}
+
+@media (min-width: 992px) {
+    .croute-mega-item > .croute-mega {
+        left: 50%;
+        max-width: calc(100vw - 2rem);
+        min-width: min(46rem, calc(100vw - 2rem));
+        transform: translateX(-50%);
+    }
+
+    .croute-mega-item > .croute-mega-full {
+        left: 0;
+        max-width: none;
+        right: 0;
+        transform: none;
+        width: 100%;
+    }
+}

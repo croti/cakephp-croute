@@ -361,3 +361,24 @@ msgstr "„{0}“ und die Einträge darunter löschen?"
 
 msgid "Delete \"{0}\"?"
 msgstr "„{0}“ löschen?"
+
+msgid "Show as mega menu"
+msgstr "Als Megamenü anzeigen"
+
+msgid "For items on the top level of a navbar: the items below become columns, their items the links of a column."
+msgstr "Für Einträge der obersten Ebene einer Navigationsleiste: Die Einträge darunter werden zu Spalten, deren Einträge zu den Links einer Spalte."
+
+msgid "Columns"
+msgstr "Spalten"
+
+msgid "(automatic)"
+msgstr "(automatisch)"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "full width of the navbar"
+msgstr "volle Breite der Navigationsleiste"
+
+msgid "(as wide as needed)"
+msgstr "(so breit wie nötig)"

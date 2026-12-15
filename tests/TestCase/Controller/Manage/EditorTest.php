@@ -218,6 +218,38 @@ class EditorTest extends TestCase
         $this->assertSame('/archiv', $item->_translations['de_DE']->url);
     }
 
+    public function testMegaMenuOptions(): void
+    {
+        $this->get('/admin/croute/items/edit/' . $this->ids['Blog']);
+        $this->assertResponseOk();
+        $this->assertResponseContains('name="options[mega]"');
+        $this->assertResponseContains('name="options[columns]"');
+        $this->assertResponseContains('name="options[megaWidth]"');
+
+        $data = [
+            'type' => 'heading',
+            'title' => 'Products',
+            'options' => ['mega' => '1', 'columns' => '3', 'megaWidth' => 'full'],
+            'active' => '1',
+            'visibility' => 'all',
+        ];
+        $this->post('/admin/croute/items/add/' . $this->menuId, $data);
+        $item = $this->Items->find()->where(['title' => 'Products'])->firstOrFail();
+        $this->assertSame(['columns' => 3, 'megaWidth' => 'full', 'mega' => true], $item->options);
+
+        $data['title'] = 'Odd';
+        $data['options'] = ['mega' => '1', 'columns' => '7', 'megaWidth' => 'huge'];
+        $this->post('/admin/croute/items/add/' . $this->menuId, $data);
+        $item = $this->Items->find()->where(['title' => 'Odd'])->firstOrFail();
+        $this->assertSame(['mega' => true], $item->options, 'Unknown values are dropped');
+
+        $data['title'] = 'Plain';
+        $data['options'] = ['mega' => '0', 'columns' => '3', 'megaWidth' => 'full'];
+        $this->post('/admin/croute/items/add/' . $this->menuId, $data);
+        $item = $this->Items->find()->where(['title' => 'Plain'])->firstOrFail();
+        $this->assertNull($item->options, 'Without mega menu no mega options');
+    }
+
     public function testMainLanguageIsSavedWhateverTheCurrentLocale(): void
     {
         I18n::setLocale('de_DE');

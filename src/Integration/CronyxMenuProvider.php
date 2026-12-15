@@ -87,6 +87,9 @@ class CronyxMenuProvider
                 'target' => $node['target'],
                 'active' => (bool)$node['active'],
                 'header' => $node['href'] === null && $node['children'] === [],
+                'mega' => !empty($options['mega']),
+                'columns' => $options['columns'] ?? null,
+                'megaWidth' => $options['megaWidth'] ?? null,
                 'children' => static::convert($node['children']),
             ];
         }

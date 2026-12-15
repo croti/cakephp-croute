@@ -371,3 +371,23 @@ msgstr ""
 msgid "Delete \"{0}\"?"
 msgstr ""
 
+msgid "Show as mega menu"
+msgstr ""
+
+msgid "For items on the top level of a navbar: the items below become columns, their items the links of a column."
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "(automatic)"
+msgstr ""
+
+msgid "Width"
+msgstr ""
+
+msgid "full width of the navbar"
+msgstr ""
+
+msgid "(as wide as needed)"
+msgstr ""

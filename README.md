@@ -130,6 +130,51 @@ echo $this->Breadcrumbs->render();
 $nodes = $this->Croute->menu('main');     // the nodes, to render yourself
 ```
 
+### From and to a level
+
+`render()` can show part of a menu. Levels count from 1 (the top level):
+
+```php
+// Header: only the top level
+echo $this->Croute->render('main', ['to' => 1]);
+// Sidebar: below the active top item, two levels deep
+echo $this->Croute->render('main', ['from' => 2, 'to' => 3]);
+// Only the branches on the path to the current page are opened
+echo $this->Croute->render('main', ['from' => 2, 'expand' => 'active']);
+```
+
+- `from`: the first level shown. From 2 on these are the children of the active item on the level above, so the result is empty when nothing there is active (a sub navigation simply disappears).
+- `to`: the last level shown. `depth` still works and counts the levels from `from` on; with both, the smaller limit wins.
+- `expand`: `'all'` (default) or `'active'`.
+
+`$this->Croute->branch('main', 2)` returns the nodes of such a level to render yourself.
+
+### Navbar and mega menus
+
+`navbar()` renders the items of a Bootstrap 5 navbar. Items with children open a dropdown (deeper levels follow indented), items marked as mega menu a wide panel with columns. The `<nav>`, brand and toggler stay in your layout; Bootstrap's CSS and JavaScript are needed:
+
+```php
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/">Acme</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">…</button>
+        <div class="collapse navbar-collapse" id="nav">
+            <?= $this->Croute->navbar('main', ['class' => 'navbar-nav me-auto']) ?>
+        </div>
+    </div>
+</nav>
+```
+
+Options: `class`, `to` (last level, default 3) and `assets` (adds `croute.css` to the `css` block, default true).
+
+A mega menu is switched on per top-level item in the editor (*Show as mega menu*), with the number of columns (2–4, else as many as found, up to 4) and the width (as needed, centred below the navbar, or the full navbar). Its structure:
+
+- **Level 1**: the item in the navbar. If it has an address, the panel starts with a link to it.
+- **Level 2**: the columns. An item with children becomes a column headed by its title (linked if it has an address). Items without children are gathered in a column without heading. A data source item with a title works as a column too, e.g. the categories of a blog.
+- **Level 3**: the links of a column, with icon, badge and description. With `'to' => 4` their children follow as small links.
+
+The panel comes from the element `Croute.croute/mega`; copy it to `templates/plugin/Croute/element/croute/mega.php` to change it. `CrouteHelper::megaColumns($node)` returns the columns, and `label()` and `anchor()` render titles and links as the helper does. On small screens the columns are stacked.
+
 ## With the Cronyx theme
 
 [Cronyx](https://github.com/croti/cakephp-cronyx) draws its navbar and admin header from Croute menus through its `menuProvider` option, mapping Cronyx menu names to Croute handles:
@@ -141,7 +186,7 @@ $nodes = $this->Croute->menu('main');     // the nodes, to render yourself
 ],
 ```
 
-If a menu is empty or the Croute tables do not exist yet, Cronyx uses its configured menus.
+If a menu is empty or the Croute tables do not exist yet, Cronyx uses its configured menus. Mega menus set in the editor appear in the Cronyx navbar too.
 
 ## Menu editor
 

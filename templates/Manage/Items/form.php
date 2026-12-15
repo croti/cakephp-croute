@@ -255,6 +255,32 @@ $optionLabels = [
                             ]) ?>
                         </div>
                     </div>
+                    <fieldset class="croute-mega-options mt-3">
+                        <?= $this->Form->control('options.mega', [
+                            'label' => __d('croute', 'Show as mega menu'),
+                            'type' => 'checkbox',
+                            'switch' => true,
+                            'help' => __d('croute', 'For items on the top level of a navbar: the items below become columns, their items the links of a column.'),
+                        ]) ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <?= $this->Form->control('options.columns', [
+                                    'label' => __d('croute', 'Columns'),
+                                    'options' => ['2' => '2', '3' => '3', '4' => '4'],
+                                    'empty' => __d('croute', '(automatic)'),
+                                    'class' => 'form-select',
+                                ]) ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?= $this->Form->control('options.megaWidth', [
+                                    'label' => __d('croute', 'Width'),
+                                    'options' => ['full' => __d('croute', 'full width of the navbar')],
+                                    'empty' => __d('croute', '(as wide as needed)'),
+                                    'class' => 'form-select',
+                                ]) ?>
+                            </div>
+                        </div>
+                    </fieldset>
                 </div>
             </div>
         </div>

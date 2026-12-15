@@ -46,7 +46,14 @@ class ItemForm
      *
      * @var array<string>
      */
-    public const OPTION_KEYS = ['description', 'badge', 'badgeVariant', 'tone'];
+    public const OPTION_KEYS = ['description', 'badge', 'badgeVariant', 'tone', 'mega', 'columns', 'megaWidth'];
+
+    /**
+     * Allowed values of the mega menu options.
+     *
+     * @var array<string, array<string>>
+     */
+    protected const MEGA_VALUES = ['columns' => ['2', '3', '4'], 'megaWidth' => ['full']];
 
     /**
      * @var array<string, \Croute\Discovery\RouteTarget>|null
@@ -167,7 +174,9 @@ class ItemForm
                 array_intersect_key((array)($data['options'] ?? []), array_flip(static::OPTION_KEYS)),
                 fn($value) => is_scalar($value) && trim((string)$value) !== '',
             );
-            $data['options'] = $options === [] ? null : array_map(fn($value) => trim((string)$value), $options);
+            $options = array_map(fn($value) => trim((string)$value), $options);
+            $options = $this->megaOptions($options);
+            $data['options'] = $options === [] ? null : $options;
         }
         foreach (static::TYPED as $field) {
             if (!in_array($field, $keep, true)) {
@@ -246,6 +255,33 @@ class ItemForm
         }
 
         return $route;
+    }
+
+    /**
+     * Mega menu options: `mega` true or dropped, `columns` and `megaWidth`
+     * only with `mega` and only allowed values.
+     *
+     * @param array<string, string> $options Trimmed options
+     * @return array<string, mixed>
+     */
+    protected function megaOptions(array $options): array
+    {
+        $mega = in_array($options['mega'] ?? '', ['1', 'true', 'on'], true);
+        unset($options['mega']);
+        foreach (static::MEGA_VALUES as $key => $allowed) {
+            if (!$mega || !in_array($options[$key] ?? '', $allowed, true)) {
+                unset($options[$key]);
+            }
+        }
+        if (!$mega) {
+            return $options;
+        }
+        $options['mega'] = true;
+        if (isset($options['columns'])) {
+            $options['columns'] = (int)$options['columns'];
+        }
+
+        return $options;
     }
 
     /**
