@@ -25,7 +25,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Croute\\": "src/"
+            "Croute\\": "src/",
+            "Croute\\Test\\Fixture\\": "tests/Fixture/"
         }
     },
     "autoload-dev": {

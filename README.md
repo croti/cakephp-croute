@@ -172,7 +172,7 @@ To translate into another language, translate a copy of `resources/locales/crout
 
 ## Testing your app
 
-Croute ships fixtures for its tables, so your integration tests can build a menu. Create the tables with the plugin's migrations in `tests/bootstrap.php`. Menus are cached in `tmp/cache/croute`, which your running app uses as well; give the tests a cache that keeps nothing, so they neither see the app's menus nor leave their own behind:
+Croute ships fixtures for its tables (`tests/Fixture`, part of the Composer package and autoloaded), so your integration tests can build a menu. Create the tables with the plugin's migrations in `tests/bootstrap.php`. Menus are cached in `tmp/cache/croute`, which your running app uses as well; give the tests a cache that keeps nothing, so they neither see the app's menus nor leave their own behind:
 
 ```php
 (new Migrator())->runMany([[], ['plugin' => 'Croute']]);
