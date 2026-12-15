@@ -72,7 +72,7 @@ class InstallCommandTest extends TestCase
         $this->assertSame('/admin/menus', Configure::read('Croute.editor.path'));
         $this->assertSame('Admin', Configure::read('Croute.editor.prefix'));
 
-        $this->exec('croute install --skip-migrations', ['de_DE', '/admin/menus', 'Admin']);
+        $this->exec('croute install --yes --skip-migrations --locales de_DE');
         $this->assertExitSuccess();
         $this->assertOutputContains('1 menu(s) exist.');
         $this->assertSame(['de_DE'], Configure::read('Croute.locales'), 'a list replaces the old one');
