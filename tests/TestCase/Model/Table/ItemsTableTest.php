@@ -160,6 +160,19 @@ class ItemsTableTest extends TestCase
         $this->assertFalse(ItemsTable::isSafeUrl('data:text/html,x'));
     }
 
+    public function testImagePath(): void
+    {
+        $this->assertTrue(ItemsTable::isImagePath('img/teaser.jpg'));
+        $this->assertTrue(ItemsTable::isImagePath('/files/a b.jpg') === false, 'No spaces');
+        $this->assertTrue(ItemsTable::isImagePath('/files/teaser.webp'));
+        $this->assertTrue(ItemsTable::isImagePath('Croute.img/x.png'));
+        $this->assertTrue(ItemsTable::isImagePath('https://cdn.example.org/x.jpg'));
+        $this->assertFalse(ItemsTable::isImagePath('javascript:alert(1)'));
+        $this->assertFalse(ItemsTable::isImagePath('data:image/png;base64,AAA'));
+        $this->assertFalse(ItemsTable::isImagePath('x.jpg" onerror="alert(1)'));
+        $this->assertFalse(ItemsTable::isImagePath(null));
+    }
+
     public function testValidRoute(): void
     {
         $this->assertTrue(ItemsTable::isValidRoute(['controller' => 'Posts', 'action' => 'index']));

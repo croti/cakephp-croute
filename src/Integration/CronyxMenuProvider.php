@@ -5,8 +5,10 @@ namespace Croute\Integration;
 
 use Cake\Database\Exception\DatabaseException;
 use Cake\Log\Log;
+use Cake\Routing\Asset;
 use Cake\View\View;
 use Croute\Menu\MenuBuilder;
+use Croute\Model\Table\ItemsTable;
 use PDOException;
 
 /**
@@ -90,6 +92,8 @@ class CronyxMenuProvider
                 'mega' => !empty($options['mega']),
                 'columns' => $options['columns'] ?? null,
                 'megaWidth' => $options['megaWidth'] ?? null,
+                'teaser' => !empty($options['teaser']),
+                'image' => ItemsTable::isImagePath($options['image'] ?? null) ? Asset::url($options['image']) : null,
                 'children' => static::convert($node['children']),
             ];
         }

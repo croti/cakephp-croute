@@ -46,7 +46,9 @@ class ItemForm
      *
      * @var array<string>
      */
-    public const OPTION_KEYS = ['description', 'badge', 'badgeVariant', 'tone', 'mega', 'columns', 'megaWidth'];
+    public const OPTION_KEYS = [
+        'description', 'badge', 'badgeVariant', 'tone', 'mega', 'columns', 'megaWidth', 'teaser', 'image',
+    ];
 
     /**
      * Allowed values of the mega menu options.
@@ -258,14 +260,19 @@ class ItemForm
     }
 
     /**
-     * Mega menu options: `mega` true or dropped, `columns` and `megaWidth`
-     * only with `mega` and only allowed values.
+     * Mega menu options: `mega` and `teaser` true or dropped, `columns` and
+     * `megaWidth` only with `mega` and only allowed values.
      *
      * @param array<string, string> $options Trimmed options
      * @return array<string, mixed>
      */
     protected function megaOptions(array $options): array
     {
+        if (in_array($options['teaser'] ?? '', ['1', 'true', 'on'], true)) {
+            $options['teaser'] = true;
+        } else {
+            unset($options['teaser']);
+        }
         $mega = in_array($options['mega'] ?? '', ['1', 'true', 'on'], true);
         unset($options['mega']);
         foreach (static::MEGA_VALUES as $key => $allowed) {

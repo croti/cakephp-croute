@@ -391,3 +391,18 @@ msgstr ""
 
 msgid "(as wide as needed)"
 msgstr ""
+
+msgid "Show as teaser"
+msgstr ""
+
+msgid "For items directly below a mega menu: a card with image, title and description beside the columns."
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Web address or path from the webroot. About 16:9; it is cropped to fit."
+msgstr ""
+
+msgid "Enter a web address or a path such as img/teaser.jpg."
+msgstr ""

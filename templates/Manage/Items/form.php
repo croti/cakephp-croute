@@ -281,6 +281,20 @@ $optionLabels = [
                             </div>
                         </div>
                     </fieldset>
+                    <fieldset class="croute-teaser-options mt-3">
+                        <?= $this->Form->control('options.teaser', [
+                            'label' => __d('croute', 'Show as teaser'),
+                            'type' => 'checkbox',
+                            'switch' => true,
+                            'help' => __d('croute', 'For items directly below a mega menu: a card with image, title and description beside the columns.'),
+                        ]) ?>
+                        <?= $this->Form->control('options.image', [
+                            'label' => __d('croute', 'Image'),
+                            'class' => 'form-control',
+                            'placeholder' => 'e.g. img/teaser.jpg',
+                            'help' => __d('croute', 'Web address or path from the webroot. About 16:9; it is cropped to fit.'),
+                        ]) ?>
+                    </fieldset>
                 </div>
             </div>
         </div>

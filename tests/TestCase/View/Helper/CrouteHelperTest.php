@@ -240,6 +240,40 @@ class CrouteHelperTest extends TestCase
         $this->assertStringContainsString('row row-cols-1 g-3 row-cols-md-2"', $html, 'Two columns found, none configured');
     }
 
+    public function testMegaMenuTeaser(): void
+    {
+        $ids = $this->deepMenu();
+        $items = $this->getTableLocator()->get('Croute.Items');
+        $items->saveOrFail($items->newEntity([
+            'menu_id' => $items->get($ids['Shop'])->menu_id, 'parent_id' => $ids['Shop'], 'type' => 'link',
+            'title' => 'Summer', 'url' => '/summer',
+            'options' => ['teaser' => true, 'image' => 'img/summer.jpg', 'description' => 'New <colours>'],
+        ]));
+        $request = new ServerRequest(['url' => '/home', 'base' => '/app', 'webroot' => '/app/']);
+        Router::setRequest($request);
+        $helper = new CrouteHelper(new View($request));
+        $html = (string)preg_replace('/>\s+</', '><', $helper->navbar('shop', ['assets' => false]));
+
+        $this->assertStringContainsString('<div class="dropdown-menu croute-mega croute-mega-has-teaser">', $html);
+        $this->assertStringContainsString(
+            '<aside class="croute-mega-teaser"><a class="dropdown-item croute-mega-teaser-card" href="/app/summer">'
+            . '<img class="croute-mega-teaser-image" src="/app/img/summer.jpg" alt="" loading="lazy">'
+            . '<span class="croute-mega-teaser-body"><span class="croute-mega-teaser-title">Summer</span>'
+            . '<span class="croute-mega-teaser-text">New &lt;colours&gt;</span></span></a></aside>',
+            $html,
+        );
+        $this->assertSame(1, substr_count($html, 'Summer</span>'), 'The teaser is not a column link');
+
+        $shop = $helper->menu('shop')[1];
+        $this->assertSame('Summer', CrouteHelper::megaTeaser($shop)['title'] ?? null);
+        $this->assertSame(['Sale', 'Outlet'], array_column(CrouteHelper::megaColumns($shop)[1]['items'], 'title'));
+        $this->assertNull(CrouteHelper::megaTeaser($helper->menu('shop')[0]));
+
+        $this->assertSame('https://cdn.example.org/a.jpg', $helper->image(['options' => ['image' => 'https://cdn.example.org/a.jpg']]));
+        $this->assertNull($helper->image(['options' => ['image' => 'javascript:alert(1)']]));
+        $this->assertNull($helper->image(['options' => []]));
+    }
+
     public function testCrumbs(): void
     {
         $view = $this->view('/about');
@@ -291,6 +325,8 @@ class CrouteHelperTest extends TestCase
         $this->assertSame(['divider' => true], $items[1]['children'][1]);
         $this->assertFalse($items[1]['mega']);
         $this->assertNull($items[1]['columns']);
+        $this->assertFalse($about['teaser']);
+        $this->assertNull($about['image']);
 
         $this->assertNull($provider('footer', $view), 'Empty menus keep the configured one');
         $this->assertNull($provider('admin', $view), 'Unmapped menus too');

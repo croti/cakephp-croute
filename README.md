@@ -172,8 +172,9 @@ A mega menu is switched on per top-level item in the editor (*Show as mega menu*
 - **Level 1**: the item in the navbar. If it has an address, the panel starts with a link to it.
 - **Level 2**: the columns. An item with children becomes a column headed by its title (linked if it has an address). Items without children are gathered in a column without heading. A data source item with a title works as a column too, e.g. the categories of a blog.
 - **Level 3**: the links of a column, with icon, badge and description. With `'to' => 4` their children follow as small links.
+- **Teaser**: a level 2 item with *Show as teaser* is not a column but a card beside them (below them on small screens): its image, title, badge and description, linked to its address. The image is a web address or a path from the webroot (`img/teaser.jpg`, also `Plugin.img/file.jpg`); about 16:9, it is cropped to fit. Without a set column count, a panel with teaser has up to 3 columns.
 
-The panel comes from the element `Croute.croute/mega`; copy it to `templates/plugin/Croute/element/croute/mega.php` to change it. `CrouteHelper::megaColumns($node)` returns the columns, and `label()` and `anchor()` render titles and links as the helper does. On small screens the columns are stacked.
+The panel comes from the element `Croute.croute/mega`; copy it to `templates/plugin/Croute/element/croute/mega.php` to change it. `CrouteHelper::megaColumns($node)` returns the columns, `megaTeaser($node)` the teaser and `image($node)` the address of its image, and `label()` and `anchor()` render titles and links as the helper does. On small screens the columns are stacked.
 
 ## With the Cronyx theme
 

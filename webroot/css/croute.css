@@ -88,12 +88,74 @@
     padding-left: 2.5rem;
 }
 
+.croute-mega-teaser {
+    margin-top: 1rem;
+}
+
+.croute-mega-teaser-card.dropdown-item,
+.croute-mega-teaser-card {
+    background: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius-lg);
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    white-space: normal;
+}
+
+.croute-mega-teaser-card.dropdown-item:hover,
+.croute-mega-teaser-card.dropdown-item:focus-visible {
+    background: var(--bs-secondary-bg);
+}
+
+.croute-mega-teaser-image {
+    aspect-ratio: 16 / 9;
+    display: block;
+    object-fit: cover;
+    width: 100%;
+}
+
+.croute-mega-teaser-body {
+    display: block;
+    padding: .75rem 1rem 1rem;
+}
+
+.croute-mega-teaser-title {
+    display: block;
+    font-weight: 600;
+}
+
+.croute-mega-teaser-text {
+    color: var(--bs-secondary-color);
+    display: block;
+    font-size: .875em;
+    margin-top: .25rem;
+}
+
 @media (min-width: 992px) {
     .croute-mega-item > .croute-mega {
         left: 50%;
         max-width: calc(100vw - 2rem);
         min-width: min(46rem, calc(100vw - 2rem));
         transform: translateX(-50%);
+    }
+
+    .croute-mega-item > .croute-mega-has-teaser {
+        min-width: min(60rem, calc(100vw - 2rem));
+    }
+
+    .croute-mega-body {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .croute-mega-columns {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .croute-mega-teaser {
+        flex: 0 0 16rem;
+        margin-top: 0;
     }
 
     .croute-mega-item > .croute-mega-full {

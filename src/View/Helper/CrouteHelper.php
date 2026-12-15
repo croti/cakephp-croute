@@ -5,6 +5,7 @@ namespace Croute\View\Helper;
 
 use Cake\View\Helper;
 use Croute\Menu\MenuBuilder;
+use Croute\Model\Table\ItemsTable;
 use function Cake\Core\h;
 
 /**
@@ -18,6 +19,7 @@ use function Cake\Core\h;
  *
  * @property \Cake\View\Helper\BreadcrumbsHelper $Breadcrumbs
  * @property \Cake\View\Helper\HtmlHelper $Html
+ * @property \Cake\View\Helper\UrlHelper $Url
  * @extends \Cake\View\Helper<\Cake\View\View>
  */
 class CrouteHelper extends Helper
@@ -25,7 +27,7 @@ class CrouteHelper extends Helper
     /**
      * @var array<array-key, array<string, mixed>|string>
      */
-    protected array $helpers = ['Breadcrumbs', 'Html'];
+    protected array $helpers = ['Breadcrumbs', 'Html', 'Url'];
 
     protected ?MenuBuilder $builder = null;
 
@@ -294,6 +296,7 @@ class CrouteHelper extends Helper
                 $html .= $this->getView()->element('Croute.croute/mega', [
                     'node' => $node,
                     'columns' => static::megaColumns($node),
+                    'teaser' => static::megaTeaser($node),
                     'last' => $last,
                 ]);
             } else {
@@ -322,9 +325,56 @@ class CrouteHelper extends Helper
     }
 
     /**
+     * Whether a node is marked as the teaser of a mega menu.
+     *
+     * @param array<string, mixed> $node Node
+     * @return bool
+     */
+    public static function isTeaser(array $node): bool
+    {
+        return !empty($node['options']['teaser']) && $node['type'] !== 'divider';
+    }
+
+    /**
+     * The teaser of a mega menu: its first child marked as teaser in the
+     * editor, shown as a card with image beside the columns.
+     *
+     * @param array<string, mixed> $node Node
+     * @return array<string, mixed>|null
+     */
+    public static function megaTeaser(array $node): ?array
+    {
+        foreach ($node['children'] as $child) {
+            if (static::isTeaser($child)) {
+                return $child;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The address of a node's image (option `image`): a URL, a path from
+     * the webroot or a plugin asset (`Plugin.img/file.jpg`). Anything
+     * with another scheme gives null (see ItemsTable::isImagePath()).
+     *
+     * @param array<string, mixed> $node Node
+     * @return string|null
+     */
+    public function image(array $node): ?string
+    {
+        $image = $node['options']['image'] ?? null;
+        if (!ItemsTable::isImagePath($image)) {
+            return null;
+        }
+
+        return $this->Url->assetUrl((string)$image);
+    }
+
+    /**
      * The columns of a mega menu: every child with children of its own is
      * a column headed by it; children without children are gathered in
-     * columns without heading. Dividers are dropped.
+     * columns without heading. Dividers and the teaser are dropped.
      *
      * @param array<string, mixed> $node Node
      * @return array<array{heading: array<string, mixed>|null, items: array<array<string, mixed>>}>
@@ -334,7 +384,7 @@ class CrouteHelper extends Helper
         $columns = [];
         $loose = null;
         foreach ($node['children'] as $child) {
-            if ($child['type'] === 'divider') {
+            if ($child['type'] === 'divider' || static::isTeaser($child)) {
                 continue;
             }
             if ($child['children'] !== []) {

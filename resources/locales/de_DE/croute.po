@@ -382,3 +382,18 @@ msgstr "volle Breite der Navigationsleiste"
 
 msgid "(as wide as needed)"
 msgstr "(so breit wie nötig)"
+
+msgid "Show as teaser"
+msgstr "Als Teaser anzeigen"
+
+msgid "For items directly below a mega menu: a card with image, title and description beside the columns."
+msgstr "Für Einträge direkt unter einem Megamenü: eine Karte mit Bild, Titel und Beschreibung neben den Spalten."
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Web address or path from the webroot. About 16:9; it is cropped to fit."
+msgstr "Webadresse oder Pfad ab dem Webroot. Etwa 16:9; das Bild wird passend zugeschnitten."
+
+msgid "Enter a web address or a path such as img/teaser.jpg."
+msgstr "Bitte geben Sie eine Webadresse oder einen Pfad wie img/teaser.jpg ein."

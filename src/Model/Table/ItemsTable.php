@@ -294,6 +294,13 @@ class ItemsTable extends Table
             ->maxLength('css_class', 255)
             ->regex('css_class', '/^[A-Za-z0-9_\- ]*$/')
             ->allowEmptyArray('options')
+            ->addNested('options', (new Validator())
+                ->allowEmptyString('image')
+                ->maxLength('image', 2048)
+                ->add('image', 'path', [
+                    'rule' => [static::class, 'isImagePath'],
+                    'message' => __d('croute', 'Enter a web address or a path such as img/teaser.jpg.'),
+                ]))
             ->boolean('active')
             ->inList('visibility', Item::VISIBILITIES)
             ->allowEmptyDateTime('visible_from')
@@ -401,6 +408,25 @@ class ItemsTable extends Table
         $value = trim($value);
         if (preg_match('/^[a-z][a-z0-9+.\-]*:/i', $value)) {
             return (bool)preg_match('/^(https?|mailto|tel):/i', $value);
+        }
+
+        return true;
+    }
+
+    /**
+     * An image address: a http(s) URL, a path from the webroot or a plugin
+     * asset (`Plugin.img/file.jpg`), without quotes, spaces or other schemes.
+     *
+     * @param mixed $value Value
+     * @return bool
+     */
+    public static function isImagePath(mixed $value): bool
+    {
+        if (!is_string($value) || $value === '' || preg_match('/[\s"\'<>\\\\]/', $value)) {
+            return false;
+        }
+        if (preg_match('/^[a-z][a-z0-9+.\-]*:/i', $value)) {
+            return (bool)preg_match('#^https?://#i', $value);
         }
 
         return true;

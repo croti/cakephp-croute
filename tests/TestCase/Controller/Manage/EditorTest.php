@@ -250,6 +250,38 @@ class EditorTest extends TestCase
         $this->assertNull($item->options, 'Without mega menu no mega options');
     }
 
+    public function testTeaserOptions(): void
+    {
+        $this->get('/admin/croute/items/edit/' . $this->ids['Blog']);
+        $this->assertResponseContains('name="options[teaser]"');
+        $this->assertResponseContains('name="options[image]"');
+
+        $data = [
+            'type' => 'link',
+            'title' => 'Summer',
+            'url' => '/summer',
+            'options' => ['teaser' => '1', 'image' => 'img/summer.jpg'],
+            'active' => '1',
+            'visibility' => 'all',
+        ];
+        $this->post('/admin/croute/items/add/' . $this->menuId, $data);
+        $item = $this->Items->find()->where(['title' => 'Summer'])->firstOrFail();
+        $this->assertSame(['teaser' => true, 'image' => 'img/summer.jpg'], $item->options);
+
+        $data['title'] = 'Bad';
+        $data['options']['image'] = 'javascript:alert(1)';
+        $this->post('/admin/croute/items/add/' . $this->menuId, $data);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Enter a web address or a path such as img/teaser.jpg.');
+        $this->assertSame(0, $this->Items->find()->where(['title' => 'Bad'])->count());
+
+        $data['title'] = 'Off';
+        $data['options'] = ['teaser' => '0', 'image' => 'img/x.jpg'];
+        $this->post('/admin/croute/items/add/' . $this->menuId, $data);
+        $item = $this->Items->find()->where(['title' => 'Off'])->firstOrFail();
+        $this->assertSame(['image' => 'img/x.jpg'], $item->options, 'The image stays without teaser');
+    }
+
     public function testMainLanguageIsSavedWhateverTheCurrentLocale(): void
     {
         I18n::setLocale('de_DE');
