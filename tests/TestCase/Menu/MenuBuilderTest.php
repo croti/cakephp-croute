@@ -13,6 +13,7 @@ use Cake\Routing\RouteBuilder;
 use Cake\Routing\Router;
 use Cake\TestSuite\TestCase;
 use Croute\CroutePlugin;
+use Croute\Editor\ItemForm;
 use Croute\Menu\MenuBuilder;
 use Croute\Model\Table\ItemsTable;
 use Croute\Model\Table\MenusTable;
@@ -282,6 +283,43 @@ class MenuBuilderTest extends TestCase
 
         $this->assertSame(['Parent'], array_column($nodes, 'title'));
         $this->assertNull($nodes[0]['href']);
+    }
+
+    /**
+     * A stored route follows the prefix its plugin announces now; the
+     * checker sees it too.
+     */
+    public function testStoredRoutesFollowAnnouncedPrefixes(): void
+    {
+        Router::createRouteBuilder('/')->scope('/admin/shop', ['plugin' => 'Shop', 'prefix' => 'Admin'], function (RouteBuilder $routes): void {
+            $routes->setRouteClass(DashedRoute::class);
+            $routes->fallbacks();
+        });
+        Configure::write('Croute.discovery.prefixes', ['Shop' => ['Manage' => 'Admin']]);
+        $main = $this->menu('main');
+        $this->item($main, [
+            'type' => 'route', 'title' => 'Products',
+            'route' => ['plugin' => 'Shop', 'prefix' => 'Manage', 'controller' => 'Products', 'action' => 'index'],
+        ]);
+        $checker = new class implements VisibilityCheckerInterface {
+            /**
+             * @var list<mixed>
+             */
+            public array $prefixes = [];
+
+            public function isVisible(array $item, ?ServerRequest $request): bool
+            {
+                $this->prefixes[] = $item['route']['prefix'] ?? null;
+
+                return true;
+            }
+        };
+
+        $nodes = $this->builder(checker: $checker)->build('main');
+
+        $this->assertSame('/admin/shop/products', $nodes[0]['href']);
+        $this->assertSame(['Admin'], $checker->prefixes);
+        $this->assertSame('Shop.Admin/Products::index', ItemForm::routeKey(['plugin' => 'Shop', 'prefix' => 'Manage', 'controller' => 'Products', 'action' => 'index']));
     }
 
     public function testAutomaticMenus(): void

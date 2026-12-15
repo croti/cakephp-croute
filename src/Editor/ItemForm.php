@@ -219,6 +219,7 @@ class ItemForm
      */
     public static function routeKey(array $route): string
     {
+        $route = ControllerScanner::currentRoute($route);
         $plugin = $route['plugin'] ?? null;
         $prefix = $route['prefix'] ?? null;
 

@@ -54,6 +54,11 @@ return [
         // Controllers never scanned (names without "Controller", with prefix
         // or plugin where needed: 'Error', 'Admin/Settings', 'Shop.Carts').
         'excludeControllers' => ['App', 'Error', 'Pages'],
+        // Routing prefixes of controllers that live in another folder:
+        // plugin => [folder => prefix], e.g. ['Shop' => ['Manage' => 'Admin']]
+        // when Shop's Controller/Manage classes answer to the prefix Admin.
+        // Croute, Crowd and Crier add theirs themselves.
+        'prefixes' => [],
     ],
 
     // Groups of automatic menus (#[Nav(group: ...)]), keyed by group path:
@@ -67,7 +72,11 @@ return [
         // URL path of the editor, in any area or none: '/admin/croute',
         // '/backend/menus', '/croute'. false = no routes, connect your own.
         // Protect this path with your app's authentication/authorization.
+        // null: /<prefix>/croute.
         'path' => '/admin/croute',
+        // Routing prefix of the editor, e.g. 'Admin' or 'Admin/Menus'. The
+        // controllers and templates stay in Manage. Default: 'Manage'.
+        'prefix' => 'Manage',
         // Layout of the editor pages; null keeps the app's default.
         'layout' => null,
         // true if the layout shows the `title` and `actions` view blocks and

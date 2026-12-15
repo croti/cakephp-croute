@@ -22,6 +22,10 @@ class AppController extends BaseController
         if (!$this->components()->has('Flash')) {
             $this->loadComponent('Flash');
         }
+        // The editor's templates live in Manage/ whatever the routing prefix.
+        if (str_starts_with(static::class, 'Croute\\Controller\\Manage\\')) {
+            $this->viewBuilder()->setTemplatePath('Manage/' . $this->getName());
+        }
     }
 
     /**

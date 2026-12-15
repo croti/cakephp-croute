@@ -73,6 +73,8 @@ $admin = (new \Croute\Discovery\AutoMenu())->build('admin');       // nested by 
 
 Groups nest with `/` (`'Content/Media'`); their label, icon and order come from `Croute.groups`. Labels are translated with `__d()` (domain: the plugin, or `default` for the app).
 
+The prefix of an action is its controller's folder (`Controller/Admin` gives `Admin`). A plugin whose controllers answer to another prefix than their folder name says so in `Croute.discovery.prefixes`, plugin => [folder => prefix], e.g. `['Shop' => ['Manage' => 'Admin']]`. Croute, Crowd and Crier add their own entries when their prefix is set. Menu items saved with a route keep working: their stored prefix (`Manage`) is read through the same mapping.
+
 ## Database records in menus
 
 Release the tables a menu may draw from; editors can then insert them anywhere in a menu (item type `source`). Users and similar tables stay out because only configured sources are offered.
@@ -148,19 +150,20 @@ The editor lives at `/admin/croute` by default. The path is free: put it into an
 - titles and addresses per language (`Croute.locales`); the first language is the main one,
 - active flag, visibility for guests or signed-in users, time window, badge, colours.
 
-The editor controllers extend your `App\Controller\AppController`, so your authentication and authorization apply. **Protect the editor's path**; Croute has no access control of its own. The controllers use the plugin's own routing prefix `Manage` (`Croute\Controller\Manage\…`), whatever the path is, so rules for your app's `Admin` prefix do not cover them: check the path or the plugin instead.
+The editor controllers extend your `App\Controller\AppController`, so your authentication and authorization apply. **Protect the editor's path**; Croute has no access control of its own. The routing prefix is `Manage` unless you set `Croute.editor.prefix`: with `'prefix' => 'Admin'` the requests carry `prefix: Admin`, so rules for your app's `Admin` prefix cover the editor too. The controllers exist only once, in `Croute\Controller\Manage`; an autoloader answers `Croute\Controller\Admin\MenusController` with an alias of the real class, and the templates stay in `Manage/`.
 
 ```php
 'Croute' => [
     'editor' => [
-        'path' => '/admin/croute',  // any path; false: no routes, connect your own
+        'path' => '/admin/croute',  // any path; null: /<prefix>/croute; false: no routes, connect your own
+        'prefix' => 'Manage',       // routing prefix, e.g. 'Admin' or 'Admin/Menus'
         'layout' => null,           // e.g. 'admin'
         'useBlocks' => false,       // true if the layout shows the `title` and `actions` blocks and breadcrumbs
     ],
 ],
 ```
 
-To link to the editor, for example from a menu, use the route `['plugin' => 'Croute', 'prefix' => 'Manage', 'controller' => 'Menus', 'action' => 'index']`; it follows the path you set. Older configs with `'admin' => ['prefix' => 'Admin']` still work and become the path `/admin/croute`, but links with `'prefix' => 'Admin'` must change to `'Manage'`.
+To link to the editor, for example from a menu, use `CroutePlugin::url(['controller' => 'Menus', 'action' => 'index'])`, which adds plugin and prefix; it follows the path you set. Older configs with `'admin' => ['prefix' => 'Admin']` still work: they become the prefix `Admin` and the path `/admin/croute`.
 
 With Cronyx use `'useBlocks' => true`: the title, buttons and breadcrumbs then appear in its admin toolbar.
 

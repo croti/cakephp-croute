@@ -11,6 +11,7 @@ use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\Routing\Exception\MissingRouteException;
 use Cake\Routing\Router;
 use Croute\Discovery\AutoMenu;
+use Croute\Discovery\ControllerScanner;
 use Croute\Model\Entity\Item;
 use Croute\Source\SourceRegistry;
 use Croute\Visibility\VisibilityCheckerInterface;
@@ -203,6 +204,9 @@ class MenuBuilder
     {
         $nodes = [];
         foreach ($items as $item) {
+            if (($item['type'] ?? null) === Item::TYPE_ROUTE && is_array($item['route'] ?? null)) {
+                $item['route'] = ControllerScanner::currentRoute($item['route']);
+            }
             if (!$this->isVisible($item)) {
                 continue;
             }

@@ -154,7 +154,7 @@ class ControllerScanner
                 continue;
             }
             $controller = substr($name, 0, -strlen('Controller.php'));
-            $prefix = $segments ? implode('/', $segments) : null;
+            $prefix = static::routingPrefix($plugin, $segments ? implode('/', $segments) : null);
             $id = ($plugin !== null ? $plugin . '.' : '') . ($prefix !== null ? $prefix . '/' : '') . $controller;
             if (in_array($controller, $excluded, true) || in_array($id, $excluded, true)) {
                 continue;
@@ -173,6 +173,44 @@ class ControllerScanner
         }
 
         return $targets;
+    }
+
+    /**
+     * The routing prefix of a controller folder: as named, unless
+     * `Croute.discovery.prefixes` maps it (plugin => [folder => prefix]).
+     *
+     * @param string|null $plugin Plugin, null for the app
+     * @param string|null $folder Folder below Controller, e.g. 'Manage'
+     * @return string|null
+     */
+    public static function routingPrefix(?string $plugin, ?string $folder): ?string
+    {
+        if ($plugin === null || $folder === null) {
+            return $folder;
+        }
+        $prefix = Configure::read('Croute.discovery.prefixes.' . $plugin);
+        $prefix = is_array($prefix) ? ($prefix[$folder] ?? null) : null;
+
+        return is_string($prefix) && trim($prefix, '/') !== '' ? trim($prefix, '/') : $folder;
+    }
+
+    /**
+     * A stored route with the prefix its plugin announces now
+     * (`Croute.discovery.prefixes`): a menu item saved as
+     * `Crier` + `Manage` leads to `Admin` once Crier's prefix is Admin.
+     *
+     * @param array<string, mixed> $route Route
+     * @return array<string, mixed>
+     */
+    public static function currentRoute(array $route): array
+    {
+        $plugin = $route['plugin'] ?? null;
+        $prefix = $route['prefix'] ?? null;
+        if (is_string($plugin) && $plugin !== '' && is_string($prefix) && $prefix !== '') {
+            $route['prefix'] = static::routingPrefix($plugin, $prefix);
+        }
+
+        return $route;
     }
 
     /**

@@ -9,6 +9,7 @@ use Cake\I18n\I18n;
 use Cake\Routing\Exception\MissingRouteException;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Croute\Controller\Manage\MenusController;
 use Croute\CroutePlugin;
 use Croute\Model\Entity\Item;
 use Croute\Model\Table\ItemsTable;
@@ -76,6 +77,30 @@ class EditorTest extends TestCase
         $this->assertResponseContains('/backend/menus/menus/view/' . $this->menuId);
     }
 
+    /**
+     * `Croute.editor.prefix`: the request carries it, the controllers and
+     * templates stay in Manage, a null path follows the prefix.
+     */
+    public function testEditorUnderOtherPrefix(): void
+    {
+        $this->assertSame('Manage', CroutePlugin::prefix());
+        Configure::write('Croute.editor.prefix', 'admin/site_tools');
+        Configure::write('Croute.editor.path', null);
+        $this->assertSame('Admin/SiteTools', CroutePlugin::prefix());
+        $this->assertSame('/admin/site-tools/croute', CroutePlugin::path());
+        $this->assertSame(
+            ['prefix' => 'Admin/SiteTools', 'plugin' => 'Croute', 'controller' => 'Menus'],
+            CroutePlugin::url(['controller' => 'Menus']),
+        );
+
+        $this->get('/admin/site-tools/croute/menus/view/' . $this->menuId);
+
+        $this->assertResponseOk();
+        $this->assertSame('Admin/SiteTools', $this->_controller?->getRequest()->getParam('prefix'));
+        $this->assertInstanceOf(MenusController::class, $this->_controller);
+        $this->assertResponseContains('/admin/site-tools/croute/items/move/__ID__');
+    }
+
     public function testEditorWithoutArea(): void
     {
         Configure::write('Croute.editor.path', '/croute');
@@ -103,6 +128,7 @@ class EditorTest extends TestCase
         Configure::write('Croute', $saved);
 
         $this->assertSame('/backend/croute', $editor['path']);
+        $this->assertSame('Backend', $editor['prefix']);
         $this->assertTrue($editor['useBlocks']);
     }
 

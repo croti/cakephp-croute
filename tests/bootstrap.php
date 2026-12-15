@@ -122,6 +122,7 @@ ConnectionManager::alias('test', 'default');
 
 Plugin::getCollection()->add(new CroutePlugin(['path' => $pluginRoot . DS]));
 CroutePlugin::loadConfig();
+CroutePlugin::aliasControllers();
 Router::reload();
 
 (new Migrator())->run(['plugin' => 'Croute']);

@@ -49,6 +49,31 @@ class DiscoveryTest extends TestCase
         ], $keys);
     }
 
+    /**
+     * A plugin's controller folder answers to the prefix in
+     * `Croute.discovery.prefixes`; the editor announces its own.
+     */
+    public function testScanUsesAnnouncedPrefixes(): void
+    {
+        Configure::write('Croute.editor.prefix', 'Admin');
+        CroutePlugin::announcePrefix();
+        $this->assertSame('Admin', Configure::read('Croute.discovery.prefixes.Croute.Manage'));
+        Configure::write('Croute.discovery.prefixes.Shop', ['Other' => 'Admin']);
+
+        $targets = (new ControllerScanner())->scan(false);
+
+        $this->assertArrayHasKey('Croute.Admin/Menus::index', $targets);
+        $this->assertArrayNotHasKey('Croute.Manage/Menus::index', $targets);
+        $this->assertSame('Admin', $targets['Croute.Admin/Menus::index']->prefix);
+        $this->assertArrayHasKey('Shop.Products::index', $targets);
+        $this->assertSame('Admin', ControllerScanner::routingPrefix('Croute', 'Manage'));
+        $this->assertSame('Admin', ControllerScanner::routingPrefix(null, 'Admin'));
+
+        Configure::write('Croute.editor.prefix', 'Manage');
+        CroutePlugin::announcePrefix();
+        $this->assertNull(Configure::read('Croute.discovery.prefixes.Croute.Manage'));
+    }
+
     public function testScanSkipsNonActions(): void
     {
         $keys = array_keys((new ControllerScanner())->scan(false));
