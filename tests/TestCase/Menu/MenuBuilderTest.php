@@ -124,9 +124,9 @@ class MenuBuilderTest extends TestCase
         $this->assertSame(['badge' => 'new'], $posts['options']);
 
         $children = $nodes[2]['children'];
-        $this->assertSame(['About', ''], array_column($children, 'title'));
+        // The trailing divider has nothing to separate and is dropped.
+        $this->assertSame(['About'], array_column($children, 'title'));
         $this->assertSame('_blank', $children[0]['target']);
-        $this->assertSame('divider', $children[1]['type']);
 
         $this->assertSame([], $this->builder()->build('nope'));
     }
@@ -186,6 +186,26 @@ class MenuBuilderTest extends TestCase
         $this->item($main, ['type' => 'link', 'title' => 'Child', 'url' => '/c'], $parent);
 
         $this->assertSame([], $this->builder()->build('main'));
+    }
+
+    public function testLeftoverDividersAndEmptyHeadingsGo(): void
+    {
+        $main = $this->menu('main');
+        $this->item($main, ['type' => 'divider']);
+        $this->item($main, ['type' => 'link', 'title' => 'A', 'url' => '/a']);
+        $this->item($main, ['type' => 'divider']);
+        $this->item($main, ['type' => 'link', 'title' => 'Gone', 'url' => '/g', 'active' => false]);
+        $this->item($main, ['type' => 'divider']);
+        $this->item($main, ['type' => 'link', 'title' => 'B', 'url' => '/b']);
+        $this->item($main, ['type' => 'divider']);
+        $section = $this->item($main, ['type' => 'heading', 'title' => 'Section']);
+        $this->item($main, ['type' => 'link', 'title' => 'Hidden', 'url' => '/h', 'active' => false], $section);
+        $this->item($main, ['type' => 'heading', 'title' => 'Plain heading']);
+
+        $nodes = $this->builder()->build('main');
+
+        $this->assertSame(['link', 'divider', 'link', 'divider', 'heading'], array_column($nodes, 'type'));
+        $this->assertSame('Plain heading', $nodes[4]['title']);
     }
 
     public function testActivePath(): void
@@ -276,6 +296,39 @@ class MenuBuilderTest extends TestCase
         $main = $this->menu('main');
         $this->item($main, ['type' => 'source', 'title' => 'Admin', 'source' => 'automatic', 'source_options' => ['menu' => 'admin']]);
         $this->assertSame(['Dashboard', 'Content'], array_column($this->builder()->build('main')[0]['children'], 'title'));
+    }
+
+    public function testGeneratedEntriesAskTheChecker(): void
+    {
+        $asked = [];
+        $checker = new class ($asked) implements VisibilityCheckerInterface {
+            /**
+             * @param list<array<string, mixed>> $asked
+             */
+            public function __construct(public array &$asked)
+            {
+            }
+
+            public function isVisible(array $item, ?ServerRequest $request): bool
+            {
+                if (!empty($item['generated'])) {
+                    $this->asked[] = $item;
+                }
+
+                return ($item['route']['action'] ?? null) !== 'add';
+            }
+        };
+
+        $nodes = $this->builder('/', null, $checker)->build('auto:admin');
+        $this->assertSame(['Dashboard', 'Content'], array_column($nodes, 'title'));
+        $this->assertNotContains('/posts/add', array_column($nodes[1]['children'], 'href'));
+        $this->assertSame('route', $checker->asked[0]['type']);
+        $this->assertNull($checker->asked[0]['id']);
+
+        $main = $this->menu('main');
+        $this->item($main, ['type' => 'source', 'title' => 'Admin', 'source' => 'automatic', 'source_options' => ['menu' => 'admin']]);
+        $children = $this->builder('/', null, $checker)->build('main')[0]['children'];
+        $this->assertNotContains('/posts/add', array_column($children[1]['children'], 'href'));
     }
 
     public function testTranslatedAndCached(): void

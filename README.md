@@ -109,7 +109,8 @@ $crumbs = $builder->trail('main');       // path to the current page
 Every node has `type`, `title`, `href`, `icon`, `description`, `target`, `class`, `options` (badge, tone, ...), `active` (on the path to the current page), `current` and `children`. The builder
 
 - hides inactive items, items for guests or signed-in users only (identity request attribute) and items outside their time window,
-- asks `Croute.visibilityChecker` (`VisibilityCheckerInterface`) about everything else, e.g. for roles,
+- asks `Croute.visibilityChecker` (`VisibilityCheckerInterface`) about everything else, e.g. for roles; entries of data sources and automatic menus too (as items with `generated` true). [Crowd](https://github.com/croti/cakephp-crowd) brings one,
+- drops dividers left at the start, at the end or twice in a row, and headings whose items are all hidden,
 - expands data sources and embedded menus (never in a loop),
 - drops links to routes that do not exist,
 - caches the stored trees per language; saving a menu or item refreshes them. Tree moves (`tree()->moveUp()` etc.) do not fire save events: call `MenuCache::bump()` afterwards.

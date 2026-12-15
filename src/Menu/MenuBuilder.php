@@ -125,7 +125,7 @@ class MenuBuilder
     protected function nodesFor(string $handle, array $stack): array
     {
         if (str_starts_with($handle, static::AUTO_PREFIX)) {
-            return (new AutoMenu())->build(substr($handle, strlen(static::AUTO_PREFIX)));
+            return $this->checkGenerated((new AutoMenu())->build(substr($handle, strlen(static::AUTO_PREFIX))));
         }
         $menu = $this->stored($handle);
         if ($menu === null || in_array($menu['id'], $stack, true)) {
@@ -208,6 +208,10 @@ class MenuBuilder
             }
             $children = $this->convert($item['children'], $stack);
             $type = (string)$item['type'];
+            if ($type === Item::TYPE_HEADING && $item['children'] !== [] && $children === []) {
+                // Everything below it is hidden.
+                continue;
+            }
 
             if ($type === Item::TYPE_SOURCE || $type === Item::TYPE_MENU) {
                 $inserted = $type === Item::TYPE_SOURCE
@@ -230,7 +234,32 @@ class MenuBuilder
             $nodes[] = $this->node($item, $type, $url, $children);
         }
 
-        return $nodes;
+        return $this->tidy($nodes);
+    }
+
+    /**
+     * Drop dividers at the start, at the end and after another divider
+     * (left over when items around them are hidden).
+     *
+     * @param array<array<string, mixed>> $nodes Nodes of one level
+     * @return array<array<string, mixed>>
+     */
+    protected function tidy(array $nodes): array
+    {
+        $tidy = [];
+        foreach ($nodes as $node) {
+            $divider = ($node['type'] ?? null) === Item::TYPE_DIVIDER;
+            $last = $tidy === [] ? null : $tidy[array_key_last($tidy)];
+            if ($divider && ($last === null || ($last['type'] ?? null) === Item::TYPE_DIVIDER)) {
+                continue;
+            }
+            $tidy[] = $node;
+        }
+        while ($tidy !== [] && ($tidy[array_key_last($tidy)]['type'] ?? null) === Item::TYPE_DIVIDER) {
+            array_pop($tidy);
+        }
+
+        return $tidy;
     }
 
     /**
@@ -271,7 +300,47 @@ class MenuBuilder
             return [];
         }
 
-        return $this->sources->get($handle)->nodes($options);
+        return $this->checkGenerated($this->sources->get($handle)->nodes($options));
+    }
+
+    /**
+     * Nodes from data sources and automatic menus go through the checker
+     * too, as items without id: type `route` (URL array in `route`) or
+     * `link` (URL string in `url`), `generated` true.
+     *
+     * @param array<array<string, mixed>> $nodes Generated nodes
+     * @return array<array<string, mixed>>
+     */
+    protected function checkGenerated(array $nodes): array
+    {
+        if ($this->checker === null) {
+            return $nodes;
+        }
+        $kept = [];
+        foreach ($nodes as $node) {
+            $url = $node['url'] ?? null;
+            $item = [
+                'id' => null,
+                'type' => match (true) {
+                    is_array($url) => Item::TYPE_ROUTE,
+                    is_string($url) => Item::TYPE_LINK,
+                    default => (string)($node['type'] ?? Item::TYPE_HEADING),
+                },
+                'title' => $node['title'] ?? '',
+                'url' => is_string($url) ? $url : null,
+                'route' => is_array($url) ? $url : null,
+                'permissions' => null,
+                'options' => $node['options'] ?? [],
+                'generated' => true,
+            ];
+            if (!$this->checker->isVisible($item, $this->request)) {
+                continue;
+            }
+            $node['children'] = $this->checkGenerated((array)($node['children'] ?? []));
+            $kept[] = $node;
+        }
+
+        return $kept;
     }
 
     /**
