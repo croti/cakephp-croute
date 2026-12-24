@@ -195,6 +195,18 @@ class EditorTest extends TestCase
         $this->assertResponseContains('data-parent="' . $this->ids['Blog'] . '"');
     }
 
+    public function testMenuNamesAreEscapedInTheBreadcrumbs(): void
+    {
+        $this->Menus->updateAll(['name' => '<svg onload=alert(1)>'], ['id' => $this->menuId]);
+
+        foreach (['/admin/croute/menus/view/', '/admin/croute/menus/edit/', '/admin/croute/items/add/'] as $url) {
+            $this->get($url . $this->menuId);
+            $this->assertResponseOk($url);
+            $this->assertResponseNotContains('<svg onload', $url);
+            $this->assertResponseContains('&lt;svg onload=alert(1)&gt;', $url);
+        }
+    }
+
     public function testAddLinkWithTranslation(): void
     {
         $this->post('/admin/croute/items/add/' . $this->menuId, [

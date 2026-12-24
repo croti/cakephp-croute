@@ -125,7 +125,7 @@ Load the helper (`$this->addHelper('Croute.Croute')` in `AppView`), then:
 
 ```php
 echo $this->Croute->render('footer', ['class' => 'nav flex-column', 'depth' => 1]); // nested <ul>
-$this->Croute->crumbs('main');            // adds the path to the Breadcrumbs helper
+$this->Croute->crumbs('main');            // adds the path to the Breadcrumbs helper (titles escaped)
 echo $this->Breadcrumbs->render();
 $nodes = $this->Croute->menu('main');     // the nodes, to render yourself
 ```

@@ -281,8 +281,27 @@ class CrouteHelperTest extends TestCase
         $helper->crumbs('main');
 
         $crumbs = $view->Breadcrumbs->getCrumbs();
-        $this->assertSame(['More', 'About <us>'], array_column($crumbs, 'title'));
+        // Escaped: the Breadcrumbs helper puts titles in as they are.
+        $this->assertSame(['More', 'About &lt;us&gt;'], array_column($crumbs, 'title'));
         $this->assertNull($crumbs[1]['url'], 'The current page is not linked');
+        $html = $view->Breadcrumbs->render();
+        $this->assertStringContainsString('About &lt;us&gt;', $html);
+        $this->assertStringNotContainsString('<us>', $html);
+    }
+
+    public function testUnsafeUrlsFromTheDatabaseAreNotLinked(): void
+    {
+        $items = $this->getTableLocator()->get('Croute.Items');
+        $menuId = $this->getTableLocator()->get('Croute.Menus')->find()->where(['handle' => 'main'])->firstOrFail()->get('id');
+        // An old row from before the filter knew tabs.
+        $items->saveOrFail($items->newEntity([
+            'menu_id' => $menuId, 'type' => 'link', 'title' => 'Trap', 'url' => "java\tscript:alert(1)",
+        ], ['validate' => false]));
+
+        $html = (new CrouteHelper($this->view()))->render('main');
+
+        $this->assertStringContainsString('Trap', $html);
+        $this->assertStringNotContainsString('script:alert', $html);
     }
 
     public function testCrumbUrlsLoseTheBase(): void

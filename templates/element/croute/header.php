@@ -18,7 +18,8 @@ use function Cake\I18n\__d;
 $crumbs = array_merge([[__d('croute', 'Menus'), ['controller' => 'Menus', 'action' => 'index']]], $crumbs ?? []);
 $actions ??= '';
 foreach ($crumbs as $crumb) {
-    $this->Breadcrumbs->add($crumb[0], $crumb[1] ?? null);
+    // The Breadcrumbs helper does not escape titles.
+    $this->Breadcrumbs->add(h($crumb[0]), $crumb[1] ?? null);
 }
 
 $this->assign('title', $title);

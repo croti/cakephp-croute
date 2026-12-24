@@ -158,6 +158,14 @@ class ItemsTableTest extends TestCase
         $this->assertFalse(ItemsTable::isSafeUrl('javascript:alert(1)'));
         $this->assertFalse(ItemsTable::isSafeUrl(' JavaScript:alert(1)'));
         $this->assertFalse(ItemsTable::isSafeUrl('data:text/html,x'));
+        // Browsers drop tabs, line breaks and leading control characters.
+        $this->assertFalse(ItemsTable::isSafeUrl("java\tscript:alert(1)"));
+        $this->assertFalse(ItemsTable::isSafeUrl("java\nscript:alert(1)"));
+        $this->assertFalse(ItemsTable::isSafeUrl("java\r\nscript:alert(1)"));
+        $this->assertFalse(ItemsTable::isSafeUrl("javascript\t:alert(1)"));
+        $this->assertFalse(ItemsTable::isSafeUrl("\x01javascript:alert(1)"));
+        $this->assertFalse(ItemsTable::isSafeUrl("\x00 javascript:alert(1)"));
+        $this->assertTrue(ItemsTable::isSafeUrl('about/team'));
     }
 
     public function testImagePath(): void

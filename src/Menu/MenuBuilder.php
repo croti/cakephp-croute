@@ -13,6 +13,7 @@ use Cake\Routing\Router;
 use Croute\Discovery\AutoMenu;
 use Croute\Discovery\ControllerScanner;
 use Croute\Model\Entity\Item;
+use Croute\Model\Table\ItemsTable;
 use Croute\Source\SourceRegistry;
 use Croute\Visibility\VisibilityCheckerInterface;
 use DateTimeInterface;
@@ -441,7 +442,8 @@ class MenuBuilder
             return Router::url($url);
         }
 
-        return $url;
+        // Also for old rows and nodes of other sources: no javascript: and the like.
+        return ItemsTable::isSafeUrl($url) ? $url : null;
     }
 
     /**

@@ -405,7 +405,9 @@ class ItemsTable extends Table
         if (!is_string($value)) {
             return false;
         }
-        $value = trim($value);
+        // Browsers drop tabs and line breaks anywhere in a URL and control
+        // characters and spaces in front: "java<TAB>script:" is "javascript:".
+        $value = (string)preg_replace('/[\x00-\x20\x7F]+/', '', $value);
         if (preg_match('/^[a-z][a-z0-9+.\-]*:/i', $value)) {
             return (bool)preg_match('/^(https?|mailto|tel):/i', $value);
         }

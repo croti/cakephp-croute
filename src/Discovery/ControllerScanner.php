@@ -216,7 +216,7 @@ class ControllerScanner
     /**
      * Actions of one controller class.
      *
-     * @param \ReflectionClass<object> $class Controller class
+     * @param \ReflectionClass<\Cake\Controller\Controller> $class Controller class
      * @param string|null $plugin Plugin
      * @param string|null $prefix Prefix
      * @param string $controller Controller name

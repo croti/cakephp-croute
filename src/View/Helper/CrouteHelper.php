@@ -71,7 +71,8 @@ class CrouteHelper extends Helper
             if ($node['type'] === 'divider' || $node['title'] === '') {
                 continue;
             }
-            $this->Breadcrumbs->add($node['title'], $node['current'] ? null : $this->unbased($node['href']));
+            // The Breadcrumbs helper does not escape titles.
+            $this->Breadcrumbs->add(h($node['title']), $node['current'] ? null : $this->unbased($node['href']));
         }
 
         return $this;
