@@ -92,6 +92,9 @@ msgstr "Das Ende darf nicht vor dem Beginn liegen."
 msgid "The parent item must belong to the same menu."
 msgstr "Der übergeordnete Eintrag muss zum selben Menü gehören."
 
+msgid "An item cannot be placed below itself."
+msgstr "Ein Eintrag kann nicht unter sich selbst oder einem seiner Untereinträge stehen."
+
 msgid "A menu cannot include itself."
 msgstr "Ein Menü kann sich nicht selbst einbinden."
 

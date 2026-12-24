@@ -462,6 +462,26 @@ class EditorTest extends TestCase
         $this->assertSame(['Home', 'Blog', 'Contact'], $this->titles());
     }
 
+    public function testParentBelowItselfInTheFormIsRefused(): void
+    {
+        foreach ([$this->ids['Blog'], $this->ids['News']] as $parent) {
+            $this->post('/admin/croute/items/edit/' . $this->ids['Blog'], [
+                'type' => 'link', 'title' => 'Blog', 'url' => '/blog', 'parent_id' => $parent,
+            ]);
+
+            $this->assertResponseOk();
+            $this->assertResponseContains('An item cannot be placed below itself.');
+        }
+        $this->assertSame(['Home', 'Blog', 'Contact'], $this->titles());
+    }
+
+    public function testAutoMenuHintIsText(): void
+    {
+        $this->get('/admin/croute');
+
+        $this->assertResponseContains('auto:&lt;name&gt;');
+    }
+
     public function testMoveIntoAnotherMenuIsRefused(): void
     {
         $other = $this->Menus->saveOrFail($this->Menus->newEntity(['handle' => 'footer', 'name' => 'Footer']));

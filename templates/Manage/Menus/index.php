@@ -72,7 +72,7 @@ $this->Html->css('Croute.croute-admin', ['block' => true]);
     <div class="card-body">
         <h2 class="h6"><?= __d('croute', 'Automatic menus') ?></h2>
         <p class="small text-body-secondary mb-2">
-            <?= __d('croute', 'Built from the #[Nav] attributes of your controllers. Show one directly with the handle "auto:<name>", or insert it into a menu with the data source "{0}".', (new AutoMenuSource())->label()) ?>
+            <?= h(__d('croute', 'Built from the #[Nav] attributes of your controllers. Show one directly with the handle "auto:<name>", or insert it into a menu with the data source "{0}".', (new AutoMenuSource())->label())) ?>
         </p>
         <?php if ($automatic === []) : ?>
             <p class="small mb-0"><?= __d('croute', 'No controller is assigned to an automatic menu yet.') ?></p>

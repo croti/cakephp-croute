@@ -101,6 +101,9 @@ msgstr ""
 msgid "The parent item must belong to the same menu."
 msgstr ""
 
+msgid "An item cannot be placed below itself."
+msgstr ""
+
 msgid "A menu cannot include itself."
 msgstr ""
 

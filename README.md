@@ -215,6 +215,8 @@ To link to the editor, for example from a menu, use `CroutePlugin::url(['control
 
 With Cronyx use `'useBlocks' => true`: the title, buttons and breadcrumbs then appear in its admin toolbar.
 
+The editor puts its page title into the `title` block as plain text (menu names are typed by editors): your layout should print it with `h()`, as Cronyx's layouts do.
+
 ## Translations
 
 All texts of the plugin are in English and run through `__d('croute', …)`. A German translation is bundled (`resources/locales/de_DE/croute.po`); it is used when the app's locale is `de_DE`.

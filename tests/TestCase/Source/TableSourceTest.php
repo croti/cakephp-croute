@@ -67,6 +67,22 @@ class TableSourceTest extends TestCase
         $this->assertSame(['Sport'], array_column($source->nodes(['root' => 1]), 'title'));
     }
 
+    public function testCyclesEnd(): void
+    {
+        $categories = $this->getTableLocator()->get('Categories');
+        // A record its own parent, and a ring News -> Sport -> Football -> News.
+        $categories->updateAll(['parent_id' => 5], ['id' => 5]);
+        $categories->updateAll(['parent_id' => 3], ['id' => 1]);
+        $source = $this->source(['tree' => true]);
+
+        $this->assertSame(['Tech'], array_column($source->nodes(['root' => 5]), 'title'));
+        $this->assertSame([], $source->nodes(['root' => 5])[0]['children']);
+        $ring = $source->nodes(['root' => 1]);
+        $this->assertSame('Sport', $ring[0]['title']);
+        $this->assertSame('Football', $ring[0]['children'][0]['title']);
+        $this->assertSame([], $ring[0]['children'][0]['children'][0]['children'] ?? [], 'Each record once');
+    }
+
     public function testEditorOptionsAreWhitelisted(): void
     {
         $source = $this->source();

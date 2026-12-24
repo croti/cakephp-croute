@@ -438,7 +438,7 @@ class MenuBuilder
         if (is_array($url)) {
             return Router::url($url);
         }
-        if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+        if (str_starts_with($url, '/') && !str_starts_with($url, '//') && !str_starts_with($url, '/\\')) {
             return Router::url($url);
         }
 

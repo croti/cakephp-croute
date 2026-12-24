@@ -45,6 +45,13 @@ class TableSource implements SourceInterface
     public const MAX_LIMIT = 500;
 
     /**
+     * Deepest level built, also without `depth`.
+     *
+     * @var int
+     */
+    public const MAX_DEPTH = 20;
+
+    /**
      * @param array<string, mixed> $config Source configuration
      */
     public function __construct(protected array $config)
@@ -146,11 +153,19 @@ class TableSource implements SourceInterface
             $byParent[$key][] = $record;
         }
 
-        $build = function (string $parent, int $level) use (&$build, &$byParent, $primary, $depth): array {
+        // Each record once, and never deeper than MAX_DEPTH: a cycle in the
+        // data (a record its own parent, A -> B -> A) must not run forever.
+        $visited = [];
+        $build = function (string $parent, int $level) use (&$build, &$byParent, &$visited, $primary, $depth): array {
             $nodes = [];
             foreach ($byParent[$parent] ?? [] as $record) {
+                $id = (string)$record->get($primary);
+                if (isset($visited[$id])) {
+                    continue;
+                }
+                $visited[$id] = true;
                 $node = $this->node($record);
-                if ($depth === null || $level < $depth) {
+                if (($depth === null || $level < $depth) && $level < static::MAX_DEPTH) {
                     $node['children'] = $build((string)$record->get($primary), $level + 1);
                 }
                 $nodes[] = $node;

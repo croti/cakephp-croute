@@ -365,6 +365,31 @@ class ItemsTable extends Table
             'message' => __d('croute', 'The parent item must belong to the same menu.'),
         ]);
         $rules->add(function (EntityInterface $entity): bool {
+            $parentId = $entity->get('parent_id');
+            if ($parentId === null || $entity->isNew()) {
+                return true;
+            }
+            if ((int)$parentId === (int)$entity->get('id')) {
+                return false;
+            }
+            $self = $this->find()->select(['lft', 'rght'])
+                ->where([$this->aliasField('id') => $entity->get('id')])
+                ->disableHydration()
+                ->first();
+            $parent = $this->find()->select(['lft'])
+                ->where([$this->aliasField('id') => $parentId])
+                ->disableHydration()
+                ->first();
+            if ($self === null || $parent === null) {
+                return true;
+            }
+
+            return !((int)$parent['lft'] > (int)$self['lft'] && (int)$parent['lft'] < (int)$self['rght']);
+        }, 'parentNotBelow', [
+            'errorField' => 'parent_id',
+            'message' => __d('croute', 'An item cannot be placed below itself.'),
+        ]);
+        $rules->add(function (EntityInterface $entity): bool {
             $included = $entity->get('included_menu_id');
 
             return $included === null || (int)$included !== (int)$entity->get('menu_id');
@@ -408,6 +433,10 @@ class ItemsTable extends Table
         // Browsers drop tabs and line breaks anywhere in a URL and control
         // characters and spaces in front: "java<TAB>script:" is "javascript:".
         $value = (string)preg_replace('/[\x00-\x20\x7F]+/', '', $value);
+        // Browsers read "/\host" as "//host": another site that looks like a path.
+        if (str_starts_with($value, '/\\')) {
+            return false;
+        }
         if (preg_match('/^[a-z][a-z0-9+.\-]*:/i', $value)) {
             return (bool)preg_match('/^(https?|mailto|tel):/i', $value);
         }

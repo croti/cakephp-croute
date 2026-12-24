@@ -166,6 +166,8 @@ class ItemsTableTest extends TestCase
         $this->assertFalse(ItemsTable::isSafeUrl("\x01javascript:alert(1)"));
         $this->assertFalse(ItemsTable::isSafeUrl("\x00 javascript:alert(1)"));
         $this->assertTrue(ItemsTable::isSafeUrl('about/team'));
+        // "/\\host" is "//host" to browsers.
+        $this->assertFalse(ItemsTable::isSafeUrl('/\\evil.example/x'));
     }
 
     public function testImagePath(): void
