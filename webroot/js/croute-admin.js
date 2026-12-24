@@ -83,6 +83,27 @@
     update();
   };
 
+  // Buttons that post (element croute/post_button): ask first. With the
+  // Cronyx theme through its dialog (SweetAlert2 when loaded), else confirm().
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-croute-confirm')) {
+      return;
+    }
+    event.preventDefault();
+    const message = form.getAttribute('data-croute-confirm');
+    const cronyx = window.Cronyx || {};
+    const ask = typeof cronyx.confirm === 'function'
+      ? Promise.resolve(cronyx.confirm(message, { danger: true }))
+      : Promise.resolve(window.confirm(message));
+    ask.then((confirmed) => {
+      if (confirmed) {
+        // submit() fires no submit event: no second question.
+        form.submit();
+      }
+    });
+  });
+
   const init = () => {
     document.querySelectorAll('[data-croute-tree]').forEach(initTree);
     document.querySelectorAll('[data-croute-type-select]').forEach((select) => initSwitch(select, 'data-croute-types'));

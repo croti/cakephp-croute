@@ -195,6 +195,32 @@ class EditorTest extends TestCase
         $this->assertResponseContains('data-parent="' . $this->ids['Blog'] . '"');
     }
 
+    public function testButtonsWorkWithoutInlineScripts(): void
+    {
+        $this->get('/admin/croute/menus/view/' . $this->menuId);
+
+        $this->assertResponseOk();
+        $body = (string)$this->_response->getBody();
+        // real forms instead of postLink(): no onclick, no inline script
+        $this->assertDoesNotMatchRegularExpression('/\son[a-z]+=/i', $body);
+        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/', $body);
+        $this->assertResponseContains(
+            '<form method="post" accept-charset="utf-8" class="croute-post-form" '
+            . 'data-croute-confirm="Delete &quot;News&quot;?" action="/admin/croute/items/delete/' . $this->ids['News'] . '">',
+        );
+        $this->assertResponseContains('data-croute-confirm="Delete &quot;Blog&quot; and the items below it?"');
+        $this->assertMatchesRegularExpression(
+            '#<form method="post" accept-charset="utf-8" class="croute-post-form" action="/admin/croute/items/move/'
+            . $this->ids['Home'] . '">.*?name="position" value="1".*?</form>#s',
+            $body,
+        );
+        $this->assertResponseContains('<button type="submit" class="btn btn-sm btn-link" title="Move down">');
+
+        $this->get('/admin/croute');
+        $this->assertResponseContains('data-croute-confirm="Delete the menu &quot;Main&quot; with all its items?"');
+        $this->assertDoesNotMatchRegularExpression('/\son[a-z]+=/i', (string)$this->_response->getBody());
+    }
+
     public function testMenuNamesAreEscapedInTheBreadcrumbs(): void
     {
         $this->Menus->updateAll(['name' => '<svg onload=alert(1)>'], ['id' => $this->menuId]);

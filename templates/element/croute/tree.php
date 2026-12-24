@@ -86,18 +86,22 @@ $count = count($items);
                 </div>
                 <div class="croute-tree-actions">
                     <?php if ($index > 0) : ?>
-                        <?= $this->Form->postLink(
-                            '<i class="bi bi-arrow-up" aria-hidden="true"></i><span class="visually-hidden">' . h(__d('croute', 'Move up')) . '</span>',
-                            ['controller' => 'Items', 'action' => 'move', $item->id],
-                            ['data' => ['parent_id' => $parentId, 'position' => $index - 1], 'class' => 'btn btn-sm btn-link', 'escapeTitle' => false, 'title' => __d('croute', 'Move up')],
-                        ) ?>
+                        <?= $this->element('Croute.croute/post_button', [
+                            'title' => '<i class="bi bi-arrow-up" aria-hidden="true"></i><span class="visually-hidden">' . h(__d('croute', 'Move up')) . '</span>',
+                            'url' => ['controller' => 'Items', 'action' => 'move', $item->id],
+                            'data' => ['parent_id' => $parentId, 'position' => $index - 1],
+                            'class' => 'btn btn-sm btn-link',
+                            'label' => __d('croute', 'Move up'),
+                        ]) ?>
                     <?php endif; ?>
                     <?php if ($index < $count - 1) : ?>
-                        <?= $this->Form->postLink(
-                            '<i class="bi bi-arrow-down" aria-hidden="true"></i><span class="visually-hidden">' . h(__d('croute', 'Move down')) . '</span>',
-                            ['controller' => 'Items', 'action' => 'move', $item->id],
-                            ['data' => ['parent_id' => $parentId, 'position' => $index + 1], 'class' => 'btn btn-sm btn-link', 'escapeTitle' => false, 'title' => __d('croute', 'Move down')],
-                        ) ?>
+                        <?= $this->element('Croute.croute/post_button', [
+                            'title' => '<i class="bi bi-arrow-down" aria-hidden="true"></i><span class="visually-hidden">' . h(__d('croute', 'Move down')) . '</span>',
+                            'url' => ['controller' => 'Items', 'action' => 'move', $item->id],
+                            'data' => ['parent_id' => $parentId, 'position' => $index + 1],
+                            'class' => 'btn btn-sm btn-link',
+                            'label' => __d('croute', 'Move down'),
+                        ]) ?>
                     <?php endif; ?>
                     <?php if ($item->type !== Item::TYPE_DIVIDER) : ?>
                         <?= $this->Html->link(
@@ -111,18 +115,15 @@ $count = count($items);
                         ['controller' => 'Items', 'action' => 'edit', $item->id],
                         ['class' => 'btn btn-sm btn-link', 'escape' => false, 'title' => __d('croute', 'Edit')],
                     ) ?>
-                    <?= $this->Form->postLink(
-                        '<i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">' . h(__d('croute', 'Delete')) . '</span>',
-                        ['controller' => 'Items', 'action' => 'delete', $item->id],
-                        [
-                            'class' => 'btn btn-sm btn-link text-danger',
-                            'escapeTitle' => false,
-                            'title' => __d('croute', 'Delete'),
-                            'confirm' => $item->children
-                                ? __d('croute', 'Delete "{0}" and the items below it?', $title)
-                                : __d('croute', 'Delete "{0}"?', $title),
-                        ],
-                    ) ?>
+                    <?= $this->element('Croute.croute/post_button', [
+                        'title' => '<i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">' . h(__d('croute', 'Delete')) . '</span>',
+                        'url' => ['controller' => 'Items', 'action' => 'delete', $item->id],
+                        'class' => 'btn btn-sm btn-link text-danger',
+                        'label' => __d('croute', 'Delete'),
+                        'confirm' => $item->children
+                            ? __d('croute', 'Delete "{0}" and the items below it?', $title)
+                            : __d('croute', 'Delete "{0}"?', $title),
+                    ]) ?>
                 </div>
             </div>
             <?= $this->element('Croute.croute/tree', [

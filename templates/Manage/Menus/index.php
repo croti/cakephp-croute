@@ -19,6 +19,7 @@ echo $this->element('Croute.croute/header', [
     ),
 ]);
 $this->Html->css('Croute.croute-admin', ['block' => true]);
+$this->Html->script('Croute.croute-admin', ['block' => true, 'defer' => true]);
 ?>
 <div class="card mb-4">
     <?php if ($menus->isEmpty()) : ?>
@@ -51,14 +52,12 @@ $this->Html->css('Croute.croute-admin', ['block' => true]);
                             <td class="text-end text-nowrap">
                                 <?= $this->Html->link(__d('croute', 'Items'), ['action' => 'view', $menu->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
                                 <?= $this->Html->link(__d('croute', 'Settings'), ['action' => 'edit', $menu->id], ['class' => 'btn btn-sm btn-outline-secondary']) ?>
-                                <?= $this->Form->postLink(
-                                    __d('croute', 'Delete'),
-                                    ['action' => 'delete', $menu->id],
-                                    [
-                                        'class' => 'btn btn-sm btn-outline-danger',
-                                        'confirm' => __d('croute', 'Delete the menu "{0}" with all its items?', $menu->name),
-                                    ],
-                                ) ?>
+                                <?= $this->element('Croute.croute/post_button', [
+                                    'title' => h(__d('croute', 'Delete')),
+                                    'url' => ['action' => 'delete', $menu->id],
+                                    'class' => 'btn btn-sm btn-outline-danger',
+                                    'confirm' => __d('croute', 'Delete the menu "{0}" with all its items?', $menu->name),
+                                ]) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

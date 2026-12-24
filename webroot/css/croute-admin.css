@@ -132,3 +132,8 @@
     white-space: normal;
   }
 }
+
+/* Buttons that post (element croute/post_button) sit in the line. */
+.croute-post-form {
+    display: inline;
+}
