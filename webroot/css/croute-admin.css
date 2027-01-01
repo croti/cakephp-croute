@@ -74,10 +74,6 @@
   align-items: center;
 }
 
-.croute-tree-actions form {
-  display: none;
-}
-
 .croute-tree-actions .btn {
   --bs-btn-padding-x: .375rem;
   color: var(--bs-secondary-color, #6c757d);

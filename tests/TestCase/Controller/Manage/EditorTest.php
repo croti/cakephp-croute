@@ -215,6 +215,9 @@ class EditorTest extends TestCase
             $body,
         );
         $this->assertResponseContains('<button type="submit" class="btn btn-sm btn-link" title="Move down">');
+        // the buttons sit inside those forms: the stylesheet must not hide them
+        $css = (string)file_get_contents(dirname(__DIR__, 4) . '/webroot/css/croute-admin.css');
+        $this->assertDoesNotMatchRegularExpression('/\.croute-tree-actions\s+form\s*\{[^}]*display:\s*none/', $css);
 
         $this->get('/admin/croute');
         $this->assertResponseContains('data-croute-confirm="Delete the menu &quot;Main&quot; with all its items?"');
