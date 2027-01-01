@@ -24,11 +24,14 @@ if ($confirm) {
 <?php foreach ($data as $name => $value) : ?>
     <?= $this->Form->hidden((string)$name, ['value' => (string)$value, 'id' => false]) ?>
 <?php endforeach; ?>
-<?= $this->Form->button($title, array_filter([
-    'type' => 'submit',
-    'class' => $class,
-    'escapeTitle' => false,
-    'title' => $label,
-])) ?>
+<?php
+// Not through array_filter(): it would drop escapeTitle => false and the
+// HTML content (the icon) would be escaped.
+$buttonOptions = ['type' => 'submit', 'class' => $class, 'escapeTitle' => false];
+if ($label) {
+    $buttonOptions['title'] = $label;
+}
+?>
+<?= $this->Form->button($title, $buttonOptions) ?>
 <?php
 echo $this->Form->end();

@@ -215,6 +215,10 @@ class EditorTest extends TestCase
             $body,
         );
         $this->assertResponseContains('<button type="submit" class="btn btn-sm btn-link" title="Move down">');
+        // the icon is HTML, not escaped text
+        $this->assertResponseContains('title="Delete"><i class="bi bi-trash" aria-hidden="true"></i>');
+        $this->assertResponseContains('<i class="bi bi-arrow-down" aria-hidden="true"></i>');
+        $this->assertResponseNotContains('&lt;i class=&quot;bi');
         // the buttons sit inside those forms: the stylesheet must not hide them
         $css = (string)file_get_contents(dirname(__DIR__, 4) . '/webroot/css/croute-admin.css');
         $this->assertDoesNotMatchRegularExpression('/\.croute-tree-actions\s+form\s*\{[^}]*display:\s*none/', $css);
